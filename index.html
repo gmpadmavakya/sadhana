@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Daily Sadhana Card</title>
+<script>
+try {
+  var t = localStorage.getItem("sadhana-theme");
+  if (t !== "dark" && t !== "light") t = (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", t);
+} catch (e) {}
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -14,18 +21,19 @@
     --surface: #ffffff; --input: #f6f8fc;
     --ink: #1e2433; --muted: #66708a; --line: #dde3ef; --chip: #eef2fa;
     --ok: #0f9d58; --bad: #dc2626; --zero: #475569; --zero-ink: #ffffff;
+    color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg1: #1d1726; --bg2: #101a2a; --surface: #1c2433; --input: #141b28;
       --ink: #eef2fb; --muted: #9aa6c0; --line: #2e3a52; --chip: #26324a; --ok: #4ade80; --bad: #f87171;
-      --zero: #94a3b8; --zero-ink: #0f172a;
+      --zero: #94a3b8; --zero-ink: #0f172a; color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
     --bg1: #1d1726; --bg2: #101a2a; --surface: #1c2433; --input: #141b28;
     --ink: #eef2fb; --muted: #9aa6c0; --line: #2e3a52; --chip: #26324a; --ok: #4ade80; --bad: #f87171;
-    --zero: #94a3b8; --zero-ink: #0f172a;
+    --zero: #94a3b8; --zero-ink: #0f172a; color-scheme: dark;
   }
   html { scroll-padding-top: env(safe-area-inset-top, 0px); height: 100%; }
   *, *::before, *::after { box-sizing: border-box; }
@@ -38,6 +46,20 @@
     font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
   main { max-width: 420px; margin: 0 auto; padding: 14px 14px 40px; }
+  .themebar { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+  .tswitch {
+    position: relative; flex: 0 0 auto; width: 70px; height: 36px; padding: 0 9px; border-radius: 999px; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; font-size: 17px; line-height: 1;
+    color: var(--ink); background: var(--chip); border: 1.5px solid var(--line);
+  }
+  .tswitch .tico { position: relative; z-index: 1; }
+  .tswitch .thumb {
+    position: absolute; top: 3px; left: 3px; width: 27px; height: 27px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .35); transition: transform .2s ease;
+  }
+  .tswitch[aria-checked="true"] .thumb { transform: translateX(34px); }
+  .tswitch:focus-visible { outline: 3px solid #7c3aed; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .tswitch .thumb { transition: none; } }
   .org { text-align: center; margin: 0 0 8px; font-family: "Source Serif 4", Georgia, "Times New Roman", serif; }
   .org div { white-space: nowrap; overflow: hidden; letter-spacing: .03em; line-height: 1.5; }
   .org .o1 { font-size: 10px; font-weight: 600; color: var(--ink); }
@@ -164,6 +186,7 @@
   .btn.primary { color: #fff; border: 0; background: linear-gradient(90deg, #ea580c, #db2777, #7c3aed); }
   .btn.fb { color: #9d174d; font-weight: 600; border: 1px solid #f9a8d4; background: #fdf2f8; background: color-mix(in srgb, #db2777 10%, var(--surface)); }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.fb { color: #fbcfe8; } }
+  :root[data-theme="dark"] .btn.fb { color: #fbcfe8; }
   #status { min-height: 24px; text-align: center; color: var(--ok); font-size: 16px; margin-top: 8px; }
   details { margin-top: 14px; color: var(--muted); font-size: 16px; }
   details summary { cursor: pointer; padding: 8px 0; }
@@ -206,6 +229,11 @@
 </head>
 <body>
 <main>
+  <div class="themebar">
+    <button type="button" id="theme" class="tswitch" role="switch" aria-checked="false" aria-label="Dark mode">
+      <span class="thumb"></span><span class="tico">☀️</span><span class="tico">🌙</span>
+    </button>
+  </div>
   <header class="org">
     <div class="o1" id="o1">INTERNATIONAL SOCIETY FOR KRISHNA CONSCIOUSNESS</div>
     <div class="o2" id="o2">FOUNDER ACHARYA HIS DIVINE GRACE A.C. BHAKTIVEDANTA SWAMI PRABHUPADA</div>
@@ -758,6 +786,19 @@
     }, function () {
       st.textContent = "Could not send. Please try again."; btn.disabled = false;
     });
+  });
+
+  /* light / dark switch: remembers the choice, otherwise follows the phone setting */
+  var root = document.documentElement;
+  function applyTheme(t) {
+    root.setAttribute("data-theme", t);
+    $("theme").setAttribute("aria-checked", t === "dark" ? "true" : "false");
+  }
+  applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+  $("theme").addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem("sadhana-theme", next); } catch (e) {}
   });
 
   /* init */
