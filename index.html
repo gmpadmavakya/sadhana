@@ -1033,13 +1033,6 @@ var CardKit = (function () {
     s += '<circle cx="140" cy="140" r="5" style="fill:var(--pc)"/>';
     s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="22" style="fill:var(--pc)"/>';
     var i, q, sel, label;
-    for (i = 0; i < 12; i++) {
-      q = polar(i * 30, 104);
-      if (mode === "hour") { label = i === 0 ? 12 : i; sel = (label === ph); }
-      else { label = pad(i * 5); sel = (i * 5 === pm); }
-      s += '<text x="' + q[0].toFixed(1) + '" y="' + q[1].toFixed(1) + '" text-anchor="middle" dominant-baseline="central" ' +
-           'font-size="18" font-weight="600" style="fill:' + (sel ? '#fff' : 'var(--ink)') + '">' + label + '</text>';
-    }
     if (mode === "minute" && mTaps >= 2) {
       for (i = 0; i < 60; i++) {
         if (i % 5 === 0) continue;
@@ -1049,6 +1042,13 @@ var CardKit = (function () {
     }
     if (mode === "minute" && pm % 5 !== 0) {
       s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5" style="fill:#fff"/>';
+    }
+    for (i = 0; i < 12; i++) {
+      q = polar(i * 30, 104);
+      if (mode === "hour") { label = i === 0 ? 12 : i; sel = (label === ph); }
+      else { label = pad(i * 5); sel = (i * 5 === pm); }
+      s += '<text x="' + q[0].toFixed(1) + '" y="' + q[1].toFixed(1) + '" text-anchor="middle" dominant-baseline="central" ' +
+           'font-size="18" font-weight="600" style="fill:' + (sel ? '#fff' : 'var(--ink)') + '">' + label + '</text>';
     }
     dial.innerHTML = s;
   }
