@@ -252,6 +252,36 @@ try {
   #dial { display: block; width: 100%; max-width: 280px; margin: 10px auto; touch-action: none; user-select: none; -webkit-user-select: none; }
   .statsrow { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; font-size: calc(15px * var(--fs, 1)); color: var(--muted); }
   .statsrow input { width: 22px; height: 22px; margin-top: 1px; flex: 0 0 auto; accent-color: #2563eb; }
+  /* iPhone-style time wheels */
+  .wheels { position: relative; display: flex; justify-content: center; align-items: stretch; gap: 2px; height: 220px; margin: 6px auto 14px; max-width: 300px; }
+  .wheels::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 88px; height: 44px; border-radius: 12px; pointer-events: none;
+    background: var(--chip); background: color-mix(in srgb, var(--pc) 16%, var(--surface));
+  }
+  .wheel {
+    position: relative; flex: 1 1 0; max-width: 84px; height: 220px; overflow-y: auto; overscroll-behavior: contain;
+    scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; border-radius: 12px; touch-action: pan-y;
+    -webkit-mask-image: linear-gradient(transparent, rgba(0,0,0,.35) 22%, #000 40%, #000 60%, rgba(0,0,0,.35) 78%, transparent);
+    mask-image: linear-gradient(transparent, rgba(0,0,0,.35) 22%, #000 40%, #000 60%, rgba(0,0,0,.35) 78%, transparent);
+  }
+  .wheel::-webkit-scrollbar { display: none; }
+  .wheel:focus-visible { outline: 3px solid var(--pc); outline-offset: -3px; }
+  .wheel .pad { height: 88px; }
+  .wheel .it {
+    height: 44px; display: grid; place-items: center; scroll-snap-align: center; cursor: pointer; user-select: none; -webkit-user-select: none;
+    font: 500 24px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; color: var(--muted);
+  }
+  .wheel .it.on { color: var(--ink); font-weight: 600; }
+  .wheel.wap .it { font-size: 20px; }
+  .wcolon { position: relative; align-self: center; font: 600 24px/1 -apple-system, BlinkMacSystemFont, sans-serif; color: var(--ink); padding-bottom: 3px; }
+  .pswitch { display: block; margin: 8px auto 0; background: none; border: 0; padding: 6px 8px; cursor: pointer; font-family: inherit;
+    font-size: calc(14px * var(--fs, 1)); color: var(--muted); text-decoration: underline; }
+  .pickrow { margin: 10px 0; }
+  .pickrow .lbl2 { font-size: calc(15px * var(--fs, 1)); color: var(--muted); margin-bottom: 6px; }
+  .pickseg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pickseg button { min-height: 42px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--chip); color: var(--ink);
+    font-family: inherit; font-size: calc(15px * var(--fs, 1)); font-weight: 600; cursor: pointer; }
+  .pickseg button[aria-pressed="true"] { background: #2563eb; border-color: #2563eb; color: #fff; }
   .sheet-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
   .sheet-actions button {
     min-height: 46px; font-size: calc(17px * var(--fs, 1)); font-weight: 600; line-height: 1; font-family: inherit; border-radius: 12px;
@@ -585,6 +615,11 @@ try {
       <div class="head"><span class="name">Mentor's WhatsApp number (optional, opens that chat directly)</span></div>
       <input type="tel" id="phone" inputmode="tel" placeholder="Country code + number, e.g. 15551234567" aria-label="WhatsApp number">
     </section>
+    <div class="pickrow"><div class="lbl2">Time picker</div>
+      <div class="pickseg" role="group" aria-label="Time picker style">
+        <button type="button" id="pkdial" aria-pressed="true">🕐 Clock dial</button>
+        <button type="button" id="pkroll" aria-pressed="false">🎚️ iPhone roller</button>
+      </div></div>
     <label class="statsrow" id="statsrow"><input type="checkbox" id="statson" checked> <span>Share anonymous usage counts (no names, no entries, no personal data)</span></label>
     <button type="button" class="link-btn" id="reset">Clear all fields</button>
   </details>
@@ -608,6 +643,25 @@ try {
       <button type="button" id="tcancel">Cancel</button>
       <button type="button" class="ok" id="tok">OK</button>
     </div>
+    <button type="button" class="pswitch" data-pick="roller">Use iPhone roller instead</button>
+  </div>
+</div>
+
+<div class="sheet" id="wsheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="wsheettitle">
+    <div class="sheet-title" id="wsheettitle">Set time</div>
+    <div class="wheels">
+      <div class="wheel" id="wh" tabindex="0" role="spinbutton" aria-label="Hour"></div>
+      <div class="wcolon" aria-hidden="true">:</div>
+      <div class="wheel" id="wm" tabindex="0" role="spinbutton" aria-label="Minute"></div>
+      <div class="wheel wap" id="wa" tabindex="0" role="spinbutton" aria-label="AM or PM"></div>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" id="wclear">Clear</button>
+      <button type="button" id="wcancel">Cancel</button>
+      <button type="button" class="ok" id="wok">OK</button>
+    </div>
+    <button type="button" class="pswitch" data-pick="dial">Use clock dial instead</button>
   </div>
 </div>
 
@@ -1225,25 +1279,104 @@ var CardKit = (function () {
   $("pm").addEventListener("click", function () { ap = "PM"; updateDisp(); });
   $("tcancel").addEventListener("click", closePicker);
   $("tclear").addEventListener("click", function () { times[curId] = ""; closePicker(); refresh(); });
-  $("tok").addEventListener("click", function () {
-    var h24 = (ph % 12) + (ap === "PM" ? 12 : 0);
-    times[curId] = pad(h24) + ":" + pad(pm);
-    if (curId === "wake" && !startTouched) {
+  function applyTime(id, v) {
+    times[id] = v;
+    if (!v) return;
+    if (id === "wake" && !startTouched) {
       times.jstart = plusMin(times.wake, 30);
       if (!endTouched) times.jend = plusMin(times.jstart, 120);
     }
-    if (curId === "jstart") {
-      startTouched = true;
-      if (!endTouched) times.jend = plusMin(times.jstart, 120);
-    }
-    if (curId === "jend") endTouched = true;
+    if (id === "jstart") { startTouched = true; if (!endTouched) times.jend = plusMin(times.jstart, 120); }
+    if (id === "jend") endTouched = true;
+  }
+  $("tok").addEventListener("click", function () {
+    var h24 = (ph % 12) + (ap === "PM" ? 12 : 0);
+    applyTime(curId, pad(h24) + ":" + pad(pm));
     closePicker(); refresh();
   });
   sheet.addEventListener("click", function (e) { if (e.target === sheet) closePicker(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) closePicker(); });
 
+  var ITEM = 44, wsheet = $("wsheet"), wId = null, wBtn = null;
+  var HRS = [], MINS = [];
+  for (var hi = 1; hi <= 12; hi++) HRS.push(String(hi));
+  for (var mi = 0; mi < 60; mi++) MINS.push(pad(mi));
+  function wheelIdx(el) { return Math.max(0, Math.min(el._n - 1, Math.round(el.scrollTop / ITEM))); }
+  function markWheel(el, i) {
+    if (i == null) i = wheelIdx(el);
+    var its = el.querySelectorAll(".it");
+    for (var j = 0; j < its.length; j++) its[j].classList.toggle("on", j === i);
+    el.setAttribute("aria-valuenow", i);
+    el.setAttribute("aria-valuetext", el._labels[i]);
+  }
+  function setWheel(el, i, smooth) {
+    i = Math.max(0, Math.min(el._n - 1, i));
+    try { el.scrollTo({ top: i * ITEM, behavior: smooth ? "smooth" : "auto" }); } catch (e) { el.scrollTop = i * ITEM; }
+    markWheel(el, i);
+  }
+  function buildWheel(el, labels) {
+    el._n = labels.length; el._labels = labels; el._raf = 0;
+    el.setAttribute("aria-valuemin", 0); el.setAttribute("aria-valuemax", labels.length - 1);
+    el.innerHTML = '<div class="pad"></div>' + labels.map(function (l, i) { return '<div class="it" data-i="' + i + '">' + l + '</div>'; }).join("") + '<div class="pad"></div>';
+    el.addEventListener("scroll", function () {
+      if (!el._raf) el._raf = requestAnimationFrame(function () { el._raf = 0; markWheel(el); });
+    }, { passive: true });
+    el.addEventListener("click", function (e) { var it = e.target.closest(".it"); if (it) setWheel(el, +it.getAttribute("data-i"), true); });
+    el.addEventListener("keydown", function (e) {
+      var d = { ArrowUp: -1, ArrowDown: 1, PageUp: -5, PageDown: 5 }[e.key], i = wheelIdx(el);
+      if (e.key === "Home") i = 0; else if (e.key === "End") i = el._n - 1; else if (d != null) i += d; else if (e.key === "Enter") { e.preventDefault(); $("wok").click(); return; } else return;
+      e.preventDefault(); setWheel(el, i, false);
+    });
+  }
+  buildWheel($("wh"), HRS); buildWheel($("wm"), MINS); buildWheel($("wa"), ["AM", "PM"]);
+  function openRoller(id, btn) {
+    wId = id; wBtn = btn;
+    var v = times[id] || defaultFor(id), m = toMin(v), h = Math.floor(m / 60);
+    var host = btn.closest(".half") || btn.closest(".field");
+    wsheet.style.setProperty("--pc", (btn.style.getPropertyValue("--c") || host.style.getPropertyValue("--c") || "#2563eb").trim());
+    $("wsheettitle").textContent = titles[id];
+    wsheet.hidden = false;
+    setWheel($("wh"), (h % 12 || 12) - 1, false);
+    setWheel($("wm"), m % 60, false);
+    setWheel($("wa"), h >= 12 ? 1 : 0, false);
+    $("wh").focus({ preventScroll: true });
+  }
+  function closeRoller() { wsheet.hidden = true; wId = null; if (wBtn) { try { wBtn.focus({ preventScroll: true }); } catch (e) {} } wBtn = null; }
+  $("wok").addEventListener("click", function () {
+    if (!wId) return;
+    var h12 = wheelIdx($("wh")) + 1, mm = wheelIdx($("wm")), pmv = wheelIdx($("wa")) === 1;
+    applyTime(wId, pad((h12 % 12) + (pmv ? 12 : 0)) + ":" + pad(mm));
+    closeRoller(); refresh();
+  });
+  $("wclear").addEventListener("click", function () { if (wId) applyTime(wId, ""); closeRoller(); refresh(); });
+  $("wcancel").addEventListener("click", closeRoller);
+  wsheet.addEventListener("click", function (e) { if (e.target === wsheet) closeRoller(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !wsheet.hidden) closeRoller(); });
+
+  /* time picker preference: clock dial (default) or iPhone roller, kept on this device */
+  var PKEY = "sadhana-picker", picker = "dial";
+  try { if (localStorage.getItem(PKEY) === "roller") picker = "roller"; } catch (e) {}
+  function setPicker(p) {
+    picker = p === "roller" ? "roller" : "dial";
+    try { localStorage.setItem(PKEY, picker); } catch (e) {}
+    $("pkdial").setAttribute("aria-pressed", picker === "dial" ? "true" : "false");
+    $("pkroll").setAttribute("aria-pressed", picker === "roller" ? "true" : "false");
+  }
+  setPicker(picker);
+  $("pkdial").addEventListener("click", function () { setPicker("dial"); });
+  $("pkroll").addEventListener("click", function () { setPicker("roller"); });
+  function openTime(id, btn) { if (picker === "roller") openRoller(id, btn); else openPicker(id, btn); }
+  document.querySelectorAll(".pswitch").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var to = b.getAttribute("data-pick"), id = to === "roller" ? curId : wId, btn = to === "roller" ? null : wBtn;
+      if (to === "roller") { btn = document.querySelector('.tbtn[data-time="' + id + '"]'); closePicker(); }
+      else { wBtn = null; closeRoller(); }
+      setPicker(to);
+      if (id && btn) openTime(id, btn);
+    });
+  });
   document.querySelectorAll(".tbtn").forEach(function (b) {
-    b.addEventListener("click", function () { openPicker(b.getAttribute("data-time"), b); });
+    b.addEventListener("click", function () { openTime(b.getAttribute("data-time"), b); });
   });
 
   /* header note: shrink each line to fit the page width, never wrap */
