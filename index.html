@@ -120,6 +120,30 @@ try {
   }
   .ynb.yes[aria-pressed="true"] { background: #16a34a; border-color: #16a34a; color: #fff; }
   .ynb.no[aria-pressed="true"] { background: var(--zero); border-color: var(--zero); color: var(--zero-ink); }
+  .ynlab { overflow-wrap: anywhere; }
+  .ynx {
+    width: 40px; min-height: 40px; padding: 0; font-size: calc(16px * var(--fs, 1)); font-weight: 700; font-family: inherit; line-height: 1;
+    color: var(--ink); background: var(--chip); border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer;
+  }
+  .ynx.del { color: var(--bad); }
+  .ynx:disabled { opacity: .3; cursor: default; }
+  .ynempty { color: var(--muted); padding: 10px 0; font-size: calc(15px * var(--fs, 1)); }
+  .ynedit { border-top: 1px solid var(--line); padding: 10px 0 4px; }
+  .ynedit .lbl2 { font-size: calc(14px * var(--fs, 1)); color: var(--muted); margin-bottom: 6px; }
+  .ynadd { display: flex; gap: 6px; }
+  .ynadd input[type="text"] { width: auto; }
+  .ynadd input.ynemoji { flex: 0 0 54px; text-align: center; padding: 8px 4px; }
+  .ynadd input.ynname { flex: 1 1 auto; }
+  .ynaddbtn {
+    flex: 0 0 auto; min-height: 42px; padding: 0 14px; border: 0; border-radius: 10px; cursor: pointer;
+    font-size: calc(16px * var(--fs, 1)); font-weight: 600; font-family: inherit; color: #fff; background: var(--c);
+  }
+  .ynfoot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding: 4px 0 0; }
+  .ynmode, .ynrestore {
+    background: none; border: 0; padding: 8px 2px; cursor: pointer; font-family: inherit;
+    font-size: calc(15px * var(--fs, 1)); font-weight: 600; color: var(--c);
+  }
+  .ynrestore { color: var(--muted); font-weight: 400; text-decoration: underline; }
 
   .tbtn, .datebox {
     display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; min-height: 44px;
@@ -241,6 +265,7 @@ try {
     .rest { align-self: start; }
 
     .ynbox { display: flex; flex-direction: column; }
+    #ynlist { flex: 1 1 auto; display: flex; flex-direction: column; }
     .ynrow { flex: 1 1 auto; }
 
     .t-seva { display: flex; flex-direction: column; }
@@ -377,7 +402,7 @@ try {
   .sc .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .sc .yn { padding: 10px 6px 12px; text-align: center; border-top: 6px solid #c026d3; }
   .sc .yn .em { font-size: 28px; line-height: 1.15; }
-  .sc .yn .nm { font-size: 16px; font-weight: 700; margin: 4px 0 8px; }
+  .sc .yn .nm { font-size: 16px; font-weight: 700; margin: 4px 0 8px; overflow-wrap: anywhere; }
   .sc .badge { display: inline-block; min-width: 80px; padding: 5px 12px; border-radius: 999px; font-size: 17px; font-weight: 800; }
   .sc .badge.yes { background: #16a34a; color: #fff; }
   .sc .badge.no { background: #e2e8f0; color: #475569; }
@@ -447,26 +472,19 @@ try {
   </div>
 
   <section class="field ynbox t-yn" style="--c:#c026d3">
-    <div class="ynrow" data-yn="gurv">
-      <span class="ynlab">Gurvastakam 🙏🏼</span>
-      <div class="ynbtns">
-        <button type="button" class="ynb yes" data-v="Yes" aria-pressed="false" aria-label="Gurvastakam: Yes">Yes</button>
-        <button type="button" class="ynb no" data-v="No" aria-pressed="false" aria-label="Gurvastakam: No">No</button>
+    <div id="ynlist"></div>
+    <div class="ynedit" id="ynedit" hidden>
+      <div class="lbl2">Add a prayer or activity (emoji optional)</div>
+      <div class="ynadd">
+        <input type="text" id="ynemoji" class="ynemoji" maxlength="8" autocomplete="off" placeholder="🌼" aria-label="Emoji for the new item (optional)">
+        <input type="text" id="ynname" class="ynname" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="e.g. Mangala arati" aria-label="Name of the new prayer or activity">
+        <button type="button" class="ynaddbtn" id="ynaddbtn">Add</button>
       </div>
     </div>
-    <div class="ynrow" data-yn="sik">
-      <span class="ynlab">Siksastakam 🙌🏼</span>
-      <div class="ynbtns">
-        <button type="button" class="ynb yes" data-v="Yes" aria-pressed="false" aria-label="Siksastakam: Yes">Yes</button>
-        <button type="button" class="ynb no" data-v="No" aria-pressed="false" aria-label="Siksastakam: No">No</button>
-      </div>
-    </div>
-    <div class="ynrow" data-yn="off">
-      <span class="ynlab">10 Offences 🚫</span>
-      <div class="ynbtns">
-        <button type="button" class="ynb yes" data-v="Yes" aria-pressed="false" aria-label="10 Offences: Yes">Yes</button>
-        <button type="button" class="ynb no" data-v="No" aria-pressed="false" aria-label="10 Offences: No">No</button>
-      </div>
+    <div class="ynfoot">
+      <button type="button" class="ynrestore" id="ynrestore" hidden>Restore default list</button>
+      <span></span>
+      <button type="button" class="ynmode" id="ynmode" aria-expanded="false" aria-controls="ynedit">✏️ Add or remove</button>
     </div>
   </section>
 
@@ -543,7 +561,7 @@ try {
   <div class="side">
   <div class="actions">
     <button class="btn primary" id="sharecard" type="button">📤 Share card to Mentor</button>
-    <button class="btn" id="savecard" type="button">💾 Save image</button>
+    <button class="btn" id="savecard" type="button">💾 Save to Photos</button>
     <a class="btn primary" id="send" href="#" target="_blank" rel="noopener" hidden>📤 Send to Mentor</a>
     <button class="btn" id="copy" type="button" hidden>📋 Copy text</button>
     <button class="btn fb" id="fbopen" type="button" hidden>💬 Feedback</button>
@@ -729,6 +747,12 @@ var CardKit = (function () {
       var b = v === "Yes" ? '<span class="badge yes">✔ Yes</span>' : v === "No" ? '<span class="badge no">✖ No</span>' : '<span class="badge na">—</span>';
       return '<div class="t yn"><div class="em">' + em + '</div><div class="nm">' + name + '</div>' + b + '</div>';
     }
+    function ynRow(list) {
+      if (!list || !list.length) return "";
+      var n = list.length, cols = n <= 4 ? n : (n % 4 === 0 ? 4 : 3);
+      return '<div class="row3" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' +
+        list.map(function (x) { return yn(esc(x.name), esc(x.emoji || "✨"), x.v); }).join("") + '</div><div class="gap"></div>';
+    }
     function dur(name, ico, c, v) {
       return '<div class="t dur" style="--c:' + c + '"><span class="ico">' + ico + '</span><div class="k">' + name + '</div><div class="v' + (v ? "" : " na") + '">' + (v ? esc(v) : "—") + '</div></div>';
     }
@@ -754,7 +778,7 @@ var CardKit = (function () {
         '</div>' + timeline(d, sc) +
       '</div><div class="gap"></div>' +
 
-      '<div class="row3">' + yn("Gurvastakam", "🙏🏼", d.gurv) + yn("Siksastakam", "🙌🏼", d.sik) + yn("10 Offences", "🚫", d.off) + '</div><div class="gap"></div>' +
+      ynRow(d.items) +
       '<div class="row3">' + dur("Sravanam", "🎧", "#0891b2", d.sravanam) + dur("Reading", "📖", "#059669", d.reading) + dur("Sanga", "🤝", "#0d9488", d.sanga) + '</div><div class="gap"></div>' +
 
       '<div class="t seva"><div><div class="lbl"><span class="ico" style="--c:#ea580c">🪔</span>Seva</div>' +
@@ -778,9 +802,26 @@ var CardKit = (function () {
   var durLabels = { sravanam: "Sravanam", reading: "Reading", sevatime: "Seva", sangha: "Sanga" };
   var times = { wake: "", bed: "", jstart: "", jend: "" };
   var dur = { sravanam: "", reading: "", sevatime: "", sangha: "" };
-  var yn = { gurv: "", sik: "", off: "" };
+  var yn = {};
   var defaults = { wake: "05:00", bed: "22:00", jstart: "05:30", jend: "08:00" };
   var titles = { wake: "Wake up", bed: "To bed", jstart: "Japa start", jend: "Japa finish" };
+  /* yes/no list: your own prayers and activities, kept in this browser */
+  var ITEMS_KEY = "sadhana-items", MAX_ITEMS = 15;
+  var DEFAULT_ITEMS = [
+    { id: "gurv", name: "Gurvastakam", emoji: "🙏🏼" },
+    { id: "sik", name: "Siksastakam", emoji: "🙌🏼" },
+    { id: "off", name: "10 Offences", emoji: "🚫" }
+  ];
+  function copyDefaults() { return DEFAULT_ITEMS.map(function (x) { return { id: x.id, name: x.name, emoji: x.emoji }; }); }
+  var items = copyDefaults(), editing = false;
+  function loadItems() {
+    try {
+      var a = JSON.parse(localStorage.getItem(ITEMS_KEY));
+      if (Array.isArray(a)) items = a.filter(function (x) { return x && typeof x.id === "string" && typeof x.name === "string" && x.name.trim(); })
+        .slice(0, MAX_ITEMS).map(function (x) { return { id: x.id, name: x.name.slice(0, 30), emoji: typeof x.emoji === "string" ? x.emoji.slice(0, 8) : "" }; });
+    } catch (e) {}
+  }
+  function saveItems() { try { localStorage.setItem(ITEMS_KEY, JSON.stringify(items)); } catch (e) {} }
   var rounds = 16;
   var startTouched = false, endTouched = false;
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -813,7 +854,7 @@ var CardKit = (function () {
     Object.keys(times).forEach(function (k) { if (s.times && typeof s.times[k] === "string") times[k] = s.times[k]; });
     durIds.forEach(function (k) { if (s.dur && typeof s.dur[k] === "string") dur[k] = s.dur[k]; });
     if (typeof s.rounds === "number") rounds = s.rounds;
-    if (s.yn) Object.keys(yn).forEach(function (k) { if (s.yn[k] === "Yes" || s.yn[k] === "No") yn[k] = s.yn[k]; });
+    if (s.yn) Object.keys(s.yn).forEach(function (k) { if (s.yn[k] === "Yes" || s.yn[k] === "No") yn[k] = s.yn[k]; });
   }
   function save() {
     var s = { rounds: rounds, times: times, dur: dur, yn: yn };
@@ -830,9 +871,6 @@ var CardKit = (function () {
       ["Date", "📅", fmtDate($("date").value)],
       ["To bed", "🌙", fmtTime(times.bed)],
       ["Wake up", "🌅", fmtTime(times.wake)],
-      ["Gurvastakam", "🙏🏼", yn.gurv],
-      ["Siksastakam", "🙌🏼", yn.sik],
-      ["10 Offences", "🚫", yn.off],
       ["Japa rounds", "📿", String(rounds)],
       ["Japa start", "🧘", fmtTime(times.jstart)],
       ["Japa finish", "🏁", fmtTime(times.jend)],
@@ -842,6 +880,8 @@ var CardKit = (function () {
       ["Seva time", "🕐", dur.sevatime],
       ["Sanga time", "🤝", dur.sangha]
     ];
+    var ynRows = items.map(function (it) { return [it.name, it.emoji || "✨", yn[it.id] || ""]; });
+    rows.splice.apply(rows, [3, 0].concat(ynRows));            // right after "Wake up"
     var w = 0;
     rows.forEach(function (r) { if (r[0].length > w) w = r[0].length; });
     var lines = rows.map(function (r) { return padEnd(r[0], w) + " " + r[1] + ": " + r[2]; });
@@ -922,6 +962,39 @@ var CardKit = (function () {
     });
   }
 
+  /* draw the yes/no rows (or their edit controls) */
+  function mk(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function renderYN() {
+    var list = $("ynlist");
+    list.innerHTML = "";
+    if (!items.length) list.appendChild(mk("div", "ynempty", "No prayers or activities yet. Tap “Add or remove” to add one."));
+    items.forEach(function (it, i) {
+      var row = mk("div", "ynrow"); row.setAttribute("data-yn", it.id);
+      row.appendChild(mk("span", "ynlab", it.name + (it.emoji ? " " + it.emoji : "")));
+      var box = mk("div", "ynbtns");
+      if (editing) {
+        [["up", "↑", "Move " + it.name + " up", i === 0], ["down", "↓", "Move " + it.name + " down", i === items.length - 1], ["del", "✕", "Remove " + it.name, false]]
+          .forEach(function (a) {
+            var b = mk("button", "ynx" + (a[0] === "del" ? " del" : ""), a[1]);
+            b.type = "button"; b.setAttribute("data-act", a[0]); b.setAttribute("aria-label", a[2]); b.disabled = a[3];
+            box.appendChild(b);
+          });
+      } else {
+        ["Yes", "No"].forEach(function (v) {
+          var b = mk("button", "ynb " + v.toLowerCase(), v);
+          b.type = "button"; b.setAttribute("data-v", v); b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", it.name + ": " + v);
+          box.appendChild(b);
+        });
+      }
+      row.appendChild(box);
+      list.appendChild(row);
+    });
+    $("ynedit").hidden = !editing;
+    $("ynrestore").hidden = !editing;
+    $("ynmode").textContent = editing ? "✓ Done" : "✏️ Add or remove";
+    $("ynmode").setAttribute("aria-expanded", editing ? "true" : "false");
+    $("ynaddbtn").disabled = items.length >= MAX_ITEMS;
+  }
   function paintYN() {
     document.querySelectorAll(".ynrow").forEach(function (row) {
       var k = row.getAttribute("data-yn");
@@ -973,15 +1046,44 @@ var CardKit = (function () {
     box._inp = inp;
   });
 
-  document.querySelectorAll(".ynrow").forEach(function (row) {
-    var k = row.getAttribute("data-yn");
-    row.querySelectorAll(".ynb").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var v = b.getAttribute("data-v");
-        yn[k] = (yn[k] === v) ? "" : v;
-        refresh();
-      });
-    });
+  $("ynlist").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var row = b.closest(".ynrow"), k = row.getAttribute("data-yn"), i = -1;
+    items.forEach(function (it, j) { if (it.id === k) i = j; });
+    if (i < 0) return;
+    var v = b.getAttribute("data-v"), act = b.getAttribute("data-act");
+    if (v) { yn[k] = (yn[k] === v) ? "" : v; refresh(); return; }
+    if (act === "del") { items.splice(i, 1); delete yn[k]; }
+    else {
+      var j = act === "up" ? i - 1 : i + 1;
+      if (j < 0 || j >= items.length) return;
+      var t = items[i]; items[i] = items[j]; items[j] = t;
+    }
+    saveItems(); renderYN(); refresh();
+    if (act !== "del") {                                     // keep focus on the moved row's arrow
+      var nb = $("ynlist").querySelector('[data-yn="' + k + '"] [data-act="' + act + '"]');
+      if (nb && !nb.disabled) nb.focus();
+    }
+  });
+  function addItem() {
+    var name = $("ynname").value.trim().replace(/\s+/g, " "), emo = $("ynemoji").value.trim();
+    if (!name) { $("ynname").focus(); return; }
+    if (items.length >= MAX_ITEMS) { flash("You can have up to " + MAX_ITEMS + " items."); return; }
+    items.push({ id: "c" + Date.now().toString(36), name: name.slice(0, 30), emoji: emo.slice(0, 8) });
+    saveItems();
+    $("ynname").value = ""; $("ynemoji").value = "";
+    renderYN(); refresh();
+    $("ynname").focus();
+    flash("Added " + name);
+  }
+  $("ynaddbtn").addEventListener("click", addItem);
+  $("ynname").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addItem(); } });
+  $("ynmode").addEventListener("click", function () {
+    editing = !editing; renderYN(); refresh();
+    if (editing) $("ynname").focus();
+  });
+  $("ynrestore").addEventListener("click", function () {
+    items = copyDefaults(); saveItems(); renderYN(); refresh(); flash("Default list restored");
   });
 
   $("today").addEventListener("click", function () { $("date").value = todayISO(); refresh(); });
@@ -1008,7 +1110,7 @@ var CardKit = (function () {
     $("seva").value = "";
     Object.keys(times).forEach(function (k) { times[k] = ""; });
     durIds.forEach(function (k) { dur[k] = ""; });
-    Object.keys(yn).forEach(function (k) { yn[k] = ""; });
+    Object.keys(yn).forEach(function (k) { delete yn[k]; });
     rounds = 16; startTouched = false; endTouched = false; $("date").value = todayISO();
     refresh(); flash("Cleared");
   });
@@ -1190,7 +1292,251 @@ var CardKit = (function () {
   function cardData() {
     return { name: $("name").value.trim().replace(/\s+/g, " "), date: $("date").value,
              bed: times.bed, wake: times.wake, jstart: times.jstart, jend: times.jend, rounds: rounds,
-             gurv: yn.gurv, sik: yn.sik, off: yn.off,
+             items: items.map(function (it) { return { name: it.name, emoji: it.emoji, v: yn[it.id] || "" }; }),
+             sravanam: dur.sravanam, reading: dur.reading, sanga: dur.sangha, sevatime: dur.sevatime,
+             seva: $("seva").value.trim().replace(/\s*\n\s*/g, ", ") };
+  }
+  function fitCard() {
+    var wrap = $("cardwrap"), inner = $("cardscale");
+    if (!wrap.offsetWidth) return;
+    var k = Math.min(1, wrap.clientWidth / 540);
+    inner.style.transform = "scale(" + k + ")";
+    inner.style.left = Math.max(0, (wrap.clientWidth - 540 * k) / 2) + "px";
+    wrap.style.height = Math.ceil(inner.offsetHeight * k) + "px";
+  }
+  function drawCard() {
+    $("cardscale").innerHTML = CardKit.render(cardData());
+    fitCard();
+    cardFile = null;                                      // stale until rebuilt
+    clearTimeout(cardTimer);
+    if (mode === "card") cardTimer = setTimeout(buildCardFile, 700);
+  }
+  function fileName() { return "sadhana-card-" + ($("date").value || todayISO()) + ".png"; }
+  var isWebKit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|CriOS|Android/.test(navigator.userAgent);
+  function buildCardFile() {
+    if (cardBusy) return cardBusy;
+    var node = $("cardscale").firstElementChild;
+    if (!node || !window.htmlToImage) return Promise.reject(new Error("card not ready"));
+    var opts = { pixelRatio: 2, width: 540, height: node.offsetHeight, cacheBust: false,
+                 fontEmbedCSS: $("cardfonts").textContent, style: { margin: "0" } };
+    var p = (isWebKit ? htmlToImage.toBlob(node, opts).then(function () { return htmlToImage.toBlob(node, opts); })  // Safari paints fonts on the 2nd pass
+                      : htmlToImage.toBlob(node, opts));
+    cardBusy = p.then(function (blob) {
+      cardBusy = null;
+      if (!blob) throw new Error("empty image");
+      cardFile = new File([blob], fileName(), { type: "image/png" });
+      return cardFile;
+    }, function (e) { cardBusy = null; throw e; });
+    return cardBusy;
+  }
+  function download(file) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(file); a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+  function canShareFile(f) { try { return !!(navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) { return false; } }
+  function shareFile(f) {
+    if (canShareFile(f)) {
+      navigator.share({ files: [f], title: "Daily Sadhana Card" }).catch(function (e) {
+        if (e && e.name === "NotAllowedError") flash("Card is ready. Tap Share again.");
+      });
+    } else {
+      download(f);
+      flash("Card saved. Attach it in your mentor's WhatsApp chat.");
+    }
+  }
+  $("sharecard").addEventListener("click", function () {
+    if (cardFile) { shareFile(cardFile); return; }          // ready: share inside the tap
+    flash("Preparing card…");
+    buildCardFile().then(function (f) { shareFile(f); }, function () { flash("Could not make the image. Try again."); });
+  });
+  function saveFile(f) {
+    if (canShareFile(f)) {            // phones: share sheet has "Save Image" (goes to Photos)
+      navigator.share({ files: [f], title: "Daily Sadhana Card" }).catch(function (e) {
+        if (e && e.name === "NotAllowedError") flash("Image is ready. Tap Save image again.");
+      });
+    } else { download(f); flash("Image saved to Downloads."); }
+  }
+  $("savecard").addEventListener("click", function () {
+    if (cardFile) { saveFile(cardFile); return; }
+    flash("Preparing image…");
+    buildCardFile().then(function (f) { saveFile(f); }, function () { flash("Could not make the image. Try again."); });
+  });
+
+  function setMode(m) { if (m !== mode) mTaps = 0; mode = m; }
+
+  function polar(angle, r) {
+    var a = angle * Math.PI / 180;
+    return [140 + r * Math.sin(a), 140 - r * Math.cos(a)];
+  }
+
+  function renderDial() {
+    var ang = mode === "hour" ? (ph % 12) * 30 : pm * 6;
+    var p = polar(ang, 104);
+    var s = '<circle cx="140" cy="140" r="134" style="fill:var(--chip)"/>';
+    s += '<line x1="140" y1="140" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" style="stroke:var(--pc)" stroke-width="3"/>';
+    s += '<circle cx="140" cy="140" r="5" style="fill:var(--pc)"/>';
+    s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="22" style="fill:var(--pc)"/>';
+    var i, q, sel, label;
+    if (mode === "minute" && mTaps >= 2) {
+      for (i = 0; i < 60; i++) {
+        if (i % 5 === 0) continue;
+        q = polar(i * 6, 128);
+        s += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="1.6" style="fill:var(--ink);opacity:.45"/>';
+      }
+    }
+    if (mode === "minute" && pm % 5 !== 0) {
+      s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5" style="fill:#fff"/>';
+    }
+    for (i = 0; i < 12; i++) {
+      q = polar(i * 30, 104);
+      if (mode === "hour") { label = i === 0 ? 12 : i; sel = (label === ph); }
+      else { label = pad(i * 5); sel = (i * 5 === pm); }
+      s += '<text x="' + q[0].toFixed(1) + '" y="' + q[1].toFixed(1) + '" text-anchor="middle" dominant-baseline="central" ' +
+           'font-size="18" font-weight="600" style="fill:' + (sel ? '#fff' : 'var(--ink)') + '">' + label + '</text>';
+    }
+    dial.innerHTML = s;
+  }
+
+  function updateDisp() {
+    $("hbtn").textContent = ph;
+    $("mbtn").textContent = pad(pm);
+    $("hbtn").setAttribute("aria-pressed", mode === "hour" ? "true" : "false");
+    $("mbtn").setAttribute("aria-pressed", mode === "minute" ? "true" : "false");
+    $("am").setAttribute("aria-pressed", ap === "AM" ? "true" : "false");
+    $("pm").setAttribute("aria-pressed", ap === "PM" ? "true" : "false");
+    renderDial();
+  }
+
+  function defaultFor(id) {
+    if (id === "jstart" && times.wake) return plusMin(times.wake, 30);
+    if (id === "jend" && times.jstart) return plusMin(times.jstart, 120);
+    return defaults[id];
+  }
+
+  function openPicker(id, btn) {
+    curId = id;
+    var v = times[id] || defaultFor(id);
+    var p = v.split(":"), h = parseInt(p[0], 10);
+    ap = h >= 12 ? "PM" : "AM"; ph = h % 12 || 12; pm = parseInt(p[1], 10);
+    mode = "hour"; mTaps = 0;
+    var host = btn.closest(".half") || btn.closest(".field");
+    var col = (btn.style.getPropertyValue("--c") || host.style.getPropertyValue("--c") || "#2563eb").trim();
+    sheet.style.setProperty("--pc", col);
+    $("sheettitle").textContent = titles[id];
+    sheet.hidden = false;
+    updateDisp();
+    $("tok").focus();
+  }
+  function closePicker() { sheet.hidden = true; curId = null; dragging = false; mode = "hour"; mTaps = 0; }
+
+  function handle(e) {
+    var r = dial.getBoundingClientRect();
+    var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    var a = Math.atan2(dx, -dy) * 180 / Math.PI;
+    if (a < 0) a += 360;
+    if (mode === "hour") { var h = Math.round(a / 30) % 12; ph = h === 0 ? 12 : h; }
+    else if (mTaps >= 2) { pm = Math.round(a / 6) % 60; }
+    else { pm = (Math.round(a / 30) % 12) * 5; }
+    updateDisp();
+  }
+  dial.addEventListener("pointerdown", function (e) {
+    dragging = true;
+    try { dial.setPointerCapture(e.pointerId); } catch (x) {}
+    handle(e);
+  });
+  dial.addEventListener("pointermove", function (e) { if (dragging) handle(e); });
+  dial.addEventListener("pointerup", function () {
+    if (!dragging) return;
+    dragging = false;
+    if (mode === "hour") { setMode("minute"); updateDisp(); }
+  });
+  dial.addEventListener("pointercancel", function () { dragging = false; });
+
+  $("hbtn").addEventListener("click", function () { setMode("hour"); updateDisp(); });
+  $("mbtn").addEventListener("click", function () { setMode("minute"); mTaps++; updateDisp(); });
+  $("am").addEventListener("click", function () { ap = "AM"; updateDisp(); });
+  $("pm").addEventListener("click", function () { ap = "PM"; updateDisp(); });
+  $("tcancel").addEventListener("click", closePicker);
+  $("tclear").addEventListener("click", function () { times[curId] = ""; closePicker(); refresh(); });
+  $("tok").addEventListener("click", function () {
+    var h24 = (ph % 12) + (ap === "PM" ? 12 : 0);
+    times[curId] = pad(h24) + ":" + pad(pm);
+    if (curId === "wake" && !startTouched) {
+      times.jstart = plusMin(times.wake, 30);
+      if (!endTouched) times.jend = plusMin(times.jstart, 120);
+    }
+    if (curId === "jstart") {
+      startTouched = true;
+      if (!endTouched) times.jend = plusMin(times.jstart, 120);
+    }
+    if (curId === "jend") endTouched = true;
+    closePicker(); refresh();
+  });
+  sheet.addEventListener("click", function (e) { if (e.target === sheet) closePicker(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) closePicker(); });
+
+  document.querySelectorAll(".tbtn").forEach(function (b) {
+    b.addEventListener("click", function () { openPicker(b.getAttribute("data-time"), b); });
+  });
+
+  /* header note: shrink each line to fit the page width, never wrap */
+  function fitOrg() {
+    [["o1", 13], ["o2", 10]].forEach(function (c) {
+      var el = $(c[0]), sz = c[1];
+      el.style.fontSize = sz + "px";
+      while (el.scrollWidth > el.clientWidth + 0.5 && sz > 5) { sz -= 0.25; el.style.fontSize = sz + "px"; }
+    });
+  }
+  window.addEventListener("resize", fitOrg);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitOrg);
+
+  /* feedback: posts to a Google Apps Script web app, so no email address is in this page */
+  var FEEDBACK_URL = "https://script.google.com/macros/s/AKfycbxMno-91MUMQ8zOkfd2lRm1m_qtNwrZgRqZpdsF7FCRK0Qvxyjz9t4nCoJnj7HQfLm7/exec";
+  var fb = $("fbsheet");
+  if (FEEDBACK_URL && /github\.io$/.test(location.hostname)) $("fbopen").hidden = false;
+  function closeFb() { fb.hidden = true; }
+  $("fbopen").addEventListener("click", function () { $("fbstatus").textContent = ""; fb.hidden = false; $("fbtext").focus(); });
+  $("fbcancel").addEventListener("click", closeFb);
+  fb.addEventListener("click", function (e) { if (e.target === fb) closeFb(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !fb.hidden) closeFb(); });
+  $("fbsend").addEventListener("click", function () {
+    var msg = $("fbtext").value.trim(), st = $("fbstatus"), btn = $("fbsend");
+    if (!msg) { st.textContent = "Please type a message."; return; }
+    btn.disabled = true; st.textContent = "Sending…";
+    fetch(FEEDBACK_URL, {
+      method: "POST", mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ message: msg, website: $("fbhp").value })
+    }).then(function () {
+      st.textContent = "Thank you 🙏"; $("fbtext").value = "";
+      setTimeout(closeFb, 1500); btn.disabled = false;
+    }, function () {
+      st.textContent = "Could not send. Please try again."; btn.disabled = false;
+    });
+  });
+
+  /* light / dark switch: remembers the choice, otherwise follows the phone setting */
+  var root = document.documentElement;
+  function applyTheme(t) {
+    root.setAttribute("data-theme", t);
+    $("theme").setAttribute("aria-checked", t === "dark" ? "true" : "false");
+  }
+  applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+  $("theme").addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem("sadhana-theme", next); } catch (e) {}
+  });
+
+
+  /* ---------- infographic card: live preview, PNG, share ---------- */
+  var cardFile = null, cardBusy = null, cardTimer = null, mode = "card";
+  function cardData() {
+    return { name: $("name").value.trim().replace(/\s+/g, " "), date: $("date").value,
+             bed: times.bed, wake: times.wake, jstart: times.jstart, jend: times.jend, rounds: rounds,
+             items: items.map(function (it) { return { name: it.name, emoji: it.emoji, v: yn[it.id] || "" }; }),
              sravanam: dur.sravanam, reading: dur.reading, sanga: dur.sangha, sevatime: dur.sevatime,
              seva: $("seva").value.trim().replace(/\s*\n\s*/g, ", ") };
   }
@@ -1298,6 +1644,8 @@ var CardKit = (function () {
   fitOrg();
   $("date").value = todayISO();
   load();
+  loadItems();
+  renderYN();
   ["date", "seva", "phone", "name"].forEach(function (id) {
     $(id).addEventListener("input", refresh);
     $(id).addEventListener("change", refresh);
