@@ -50,4 +50,6 @@ To open a specific chat directly, enter the number with country code under **Set
 
 ## 🔒 Privacy
 
-Your entries and saved number stay in your browser. Nothing leaves it except the WhatsApp message you choose to send and any feedback you submit.
+Your entries and saved number stay in your browser. They never leave it except in the WhatsApp message or card you choose to send, and any feedback you submit.
+
+📊 The live page counts anonymous usage (page visits and which buttons are used, plus a random device id, screen-size band and whether it was opened from the home screen). No names, entries or messages are ever sent. It is off when your browser sends Do Not Track, and you can turn it off in Settings.

@@ -250,6 +250,8 @@ try {
   }
   .ampm button[aria-pressed="true"] { background: var(--pc); border-color: var(--pc); color: #fff; }
   #dial { display: block; width: 100%; max-width: 280px; margin: 10px auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .statsrow { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; font-size: calc(15px * var(--fs, 1)); color: var(--muted); }
+  .statsrow input { width: 22px; height: 22px; margin-top: 1px; flex: 0 0 auto; accent-color: #2563eb; }
   .sheet-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
   .sheet-actions button {
     min-height: 46px; font-size: calc(17px * var(--fs, 1)); font-weight: 600; line-height: 1; font-family: inherit; border-radius: 12px;
@@ -583,6 +585,7 @@ try {
       <div class="head"><span class="name">Mentor's WhatsApp number (optional, opens that chat directly)</span></div>
       <input type="tel" id="phone" inputmode="tel" placeholder="Country code + number, e.g. 15551234567" aria-label="WhatsApp number">
     </section>
+    <label class="statsrow" id="statsrow"><input type="checkbox" id="statson" checked> <span>Share anonymous usage counts (no names, no entries, no personal data)</span></label>
     <button type="button" class="link-btn" id="reset">Clear all fields</button>
   </details>
 </main>
@@ -1123,10 +1126,10 @@ var CardKit = (function () {
 
   /* ---------- rotary clock picker ---------- */
   var sheet = $("sheet"), dial = $("dial");
-  var curId = null, mode = "hour", ph = 12, pm = 0, ap = "AM", dragging = false;
+  var curId = null, dialMode = "hour", ph = 12, pm = 0, ap = "AM", dragging = false;
   /* minutes snap to 5; a second tap on the minute field allows single minutes until you leave it */
   var mTaps = 0;
-  function setMode(m) { if (m !== mode) mTaps = 0; mode = m; }
+  function setDialMode(m) { if (m !== dialMode) mTaps = 0; dialMode = m; }
 
   function polar(angle, r) {
     var a = angle * Math.PI / 180;
@@ -1134,26 +1137,26 @@ var CardKit = (function () {
   }
 
   function renderDial() {
-    var ang = mode === "hour" ? (ph % 12) * 30 : pm * 6;
+    var ang = dialMode === "hour" ? (ph % 12) * 30 : pm * 6;
     var p = polar(ang, 104);
     var s = '<circle cx="140" cy="140" r="134" style="fill:var(--chip)"/>';
     s += '<line x1="140" y1="140" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" style="stroke:var(--pc)" stroke-width="3"/>';
     s += '<circle cx="140" cy="140" r="5" style="fill:var(--pc)"/>';
     s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="22" style="fill:var(--pc)"/>';
     var i, q, sel, label;
-    if (mode === "minute" && mTaps >= 2) {
+    if (dialMode === "minute" && mTaps >= 2) {
       for (i = 0; i < 60; i++) {
         if (i % 5 === 0) continue;
         q = polar(i * 6, 128);
         s += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="1.6" style="fill:var(--ink);opacity:.45"/>';
       }
     }
-    if (mode === "minute" && pm % 5 !== 0) {
+    if (dialMode === "minute" && pm % 5 !== 0) {
       s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5" style="fill:#fff"/>';
     }
     for (i = 0; i < 12; i++) {
       q = polar(i * 30, 104);
-      if (mode === "hour") { label = i === 0 ? 12 : i; sel = (label === ph); }
+      if (dialMode === "hour") { label = i === 0 ? 12 : i; sel = (label === ph); }
       else { label = pad(i * 5); sel = (i * 5 === pm); }
       s += '<text x="' + q[0].toFixed(1) + '" y="' + q[1].toFixed(1) + '" text-anchor="middle" dominant-baseline="central" ' +
            'font-size="18" font-weight="600" style="fill:' + (sel ? '#fff' : 'var(--ink)') + '">' + label + '</text>';
@@ -1164,8 +1167,8 @@ var CardKit = (function () {
   function updateDisp() {
     $("hbtn").textContent = ph;
     $("mbtn").textContent = pad(pm);
-    $("hbtn").setAttribute("aria-pressed", mode === "hour" ? "true" : "false");
-    $("mbtn").setAttribute("aria-pressed", mode === "minute" ? "true" : "false");
+    $("hbtn").setAttribute("aria-pressed", dialMode === "hour" ? "true" : "false");
+    $("mbtn").setAttribute("aria-pressed", dialMode === "minute" ? "true" : "false");
     $("am").setAttribute("aria-pressed", ap === "AM" ? "true" : "false");
     $("pm").setAttribute("aria-pressed", ap === "PM" ? "true" : "false");
     renderDial();
@@ -1182,7 +1185,7 @@ var CardKit = (function () {
     var v = times[id] || defaultFor(id);
     var p = v.split(":"), h = parseInt(p[0], 10);
     ap = h >= 12 ? "PM" : "AM"; ph = h % 12 || 12; pm = parseInt(p[1], 10);
-    mode = "hour"; mTaps = 0;
+    dialMode = "hour"; mTaps = 0;
     var host = btn.closest(".half") || btn.closest(".field");
     var col = (btn.style.getPropertyValue("--c") || host.style.getPropertyValue("--c") || "#2563eb").trim();
     sheet.style.setProperty("--pc", col);
@@ -1191,14 +1194,14 @@ var CardKit = (function () {
     updateDisp();
     $("tok").focus();
   }
-  function closePicker() { sheet.hidden = true; curId = null; dragging = false; mode = "hour"; mTaps = 0; }
+  function closePicker() { sheet.hidden = true; curId = null; dragging = false; dialMode = "hour"; mTaps = 0; }
 
   function handle(e) {
     var r = dial.getBoundingClientRect();
     var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
     var a = Math.atan2(dx, -dy) * 180 / Math.PI;
     if (a < 0) a += 360;
-    if (mode === "hour") { var h = Math.round(a / 30) % 12; ph = h === 0 ? 12 : h; }
+    if (dialMode === "hour") { var h = Math.round(a / 30) % 12; ph = h === 0 ? 12 : h; }
     else if (mTaps >= 2) { pm = Math.round(a / 6) % 60; }
     else { pm = (Math.round(a / 30) % 12) * 5; }
     updateDisp();
@@ -1212,12 +1215,12 @@ var CardKit = (function () {
   dial.addEventListener("pointerup", function () {
     if (!dragging) return;
     dragging = false;
-    if (mode === "hour") { setMode("minute"); updateDisp(); }
+    if (dialMode === "hour") { setDialMode("minute"); updateDisp(); }
   });
   dial.addEventListener("pointercancel", function () { dragging = false; });
 
-  $("hbtn").addEventListener("click", function () { setMode("hour"); updateDisp(); });
-  $("mbtn").addEventListener("click", function () { setMode("minute"); mTaps++; updateDisp(); });
+  $("hbtn").addEventListener("click", function () { setDialMode("hour"); updateDisp(); });
+  $("mbtn").addEventListener("click", function () { setDialMode("minute"); mTaps++; updateDisp(); });
   $("am").addEventListener("click", function () { ap = "AM"; updateDisp(); });
   $("pm").addEventListener("click", function () { ap = "PM"; updateDisp(); });
   $("tcancel").addEventListener("click", closePicker);
@@ -1278,6 +1281,61 @@ var CardKit = (function () {
       st.textContent = "Could not send. Please try again."; btn.disabled = false;
     });
   });
+
+  /* anonymous usage stats: counts only (which buttons are used), never names or entries.
+     Sent only from the github.io page, never when the phone says Do Not Track, and the user can turn it off in Settings.
+     Open the page once with ?nostats=1 to turn it off on your own devices (?stats=1 turns it back on). */
+  var GC_CODE = "";                                   // GoatCounter site code, e.g. "sadhana"; empty = off
+  var SKEY = "sadhana-stats", AKEY = "sadhana-aid";
+  try {
+    var qs = location.search;
+    if (/[?&]nostats=1/.test(qs)) localStorage.setItem(SKEY, "0");
+    if (/[?&]stats=1/.test(qs)) localStorage.setItem(SKEY, "1");
+  } catch (e) {}
+  function statsOn() {
+    try {
+      if (!/github\.io$/.test(location.hostname)) return false;
+      if (navigator.doNotTrack === "1" || window.doNotTrack === "1") return false;
+      return localStorage.getItem(SKEY) !== "0";
+    } catch (e) { return false; }
+  }
+  function anonId() {
+    try {
+      var a = localStorage.getItem(AKEY);
+      if (!a) { a = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6); localStorage.setItem(AKEY, a); }
+      return a;
+    } catch (e) { return ""; }
+  }
+  function track(ev) {
+    if (!statsOn() || !FEEDBACK_URL) return;
+    var w = window.innerWidth, wb = w < 400 ? "<400" : w < 700 ? "400-699" : w < 1180 ? "700-1179" : "1180+";
+    var app = (window.navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)) ? "app" : "web";
+    try {
+      fetch(FEEDBACK_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ type: "event", ev: ev, id: anonId(), w: wb, app: app, mode: mode }) }).catch(function () {});
+    } catch (e) {}
+  }
+  (function () {
+    var cb = $("statson");
+    try { cb.checked = localStorage.getItem(SKEY) !== "0"; } catch (e) {}
+    cb.addEventListener("change", function () { try { localStorage.setItem(SKEY, cb.checked ? "1" : "0"); } catch (e) {} });
+    var sr = $("statsrow"); if (sr && !/github\.io$/.test(location.hostname)) sr.hidden = true;
+    if (!statsOn()) return;
+    var seen = false; try { seen = sessionStorage.getItem("sadhana-visit") === "1"; sessionStorage.setItem("sadhana-visit", "1"); } catch (e) {}
+    if (!seen) track("visit");
+    if (GC_CODE) {
+      var g = document.createElement("script");
+      g.async = true; g.src = "https://gc.zgo.at/count.js";
+      g.setAttribute("data-goatcounter", "https://" + GC_CODE + ".goatcounter.com/count");
+      document.head.appendChild(g);
+    }
+  })();
+  $("sharecard").addEventListener("click", function () { track("share_card"); });
+  $("savecard").addEventListener("click", function () { track("save_card"); });
+  $("send").addEventListener("click", function () { track("send_text"); });
+  $("copy").addEventListener("click", function () { track("copy_text"); });
+  $("ynaddbtn").addEventListener("click", function () { track("add_prayer"); });
+  $("fbsend").addEventListener("click", function () { track("feedback"); });
 
   /* light / dark switch: remembers the choice, otherwise follows the phone setting */
   var root = document.documentElement;
