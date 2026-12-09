@@ -109,8 +109,13 @@ try {
   .japarow .stepper output { font-size: calc(26px * var(--fs, 1)); }
   .japarow .t-score { display: flex; flex-direction: column; }
   .japarow .t-score .scorebox { flex: 1; justify-content: center; align-items: baseline; align-content: center; flex-wrap: wrap; margin: 6px 0; }
-  .japarow .t-score #scorenum { font-size: calc(48px * var(--fs, 1)); }
-  .japarow .t-score .pts { font-size: calc(18px * var(--fs, 1)); }
+  .pring { position: relative; width: min(100%, 118px); aspect-ratio: 1; margin: 6px auto 4px; flex: 0 0 auto; }
+  .pring svg { display: block; width: 100%; height: 100%; }
+  .pring .c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .pring #scorenum { font: 800 calc(34px * var(--fs, 1))/1 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: -.02em; color: var(--muted); }
+  .pring #scorepts { font-size: calc(11px * var(--fs, 1)); font-weight: 600; color: var(--muted); margin-top: 2px; }
+  .tierw { text-align: center; font-weight: 800; font-size: calc(15px * var(--fs, 1)); min-height: 1.2em; }
+  .japarow .t-score { justify-content: space-between; }
   .japarow .t-score .hint { text-align: center; }
 
   input[type="text"], input[type="tel"], textarea {
@@ -610,7 +615,8 @@ try {
     </section>
     <section class="field t-score" style="--c:#ca8a04">
       <div class="head"><span class="ico">⭐</span><span class="name">Japa score</span></div>
-      <div class="scorebox"><span id="scorenum">—</span><span class="pts" id="scorepts" hidden>pts</span></div>
+      <div class="pring" id="pring"><svg viewBox="0 0 132 132" aria-hidden="true"></svg><div class="c"><b id="scorenum">—</b><span id="scorepts">of 5 pts</span></div></div>
+      <div class="tierw" id="tierw"></div>
       <div class="hint" id="scorehint">Set 🏁 time</div>
     </section>
   </div>
@@ -896,8 +902,8 @@ var CardKit = (function () {
       '</div><div class="gap"></div>' +
 
       '<div class="hero">' +
-        '<div class="t score" style="--c:#ca8a04"><div class="lbl"><span class="ico">⭐</span>Japa score</div>' + ring(sc) + '</div>' +
         '<div class="t rounds" style="--c:#db2777"><div class="lbl"><span class="ico">📿</span>Japa rounds</div><div class="big">' + d.rounds + '</div>' + earlyBox(d) + vow(d.rounds) + '</div>' +
+        '<div class="t score" style="--c:#ca8a04"><div class="lbl"><span class="ico">⭐</span>Japa score</div>' + ring(sc) + '</div>' +
       '</div><div class="gap"></div>' +
 
       '<div class="t tl">' +
@@ -1057,10 +1063,10 @@ var CardKit = (function () {
       d.hidden = false;
     } else { d.hidden = true; }
 
-    var num = $("scorenum"), pts = $("scorepts"), hint = $("scorehint");
+    var num = $("scorenum"), pts = $("scorepts"), hint = $("scorehint"), tw = $("tierw");
     num.className = "";
     if (!times.jend) {
-      num.textContent = "—"; pts.hidden = true; hint.textContent = "Set 🏁 time";
+      num.textContent = "—"; num.style.color = ""; drawRing(null); tw.textContent = ""; hint.textContent = "Set 🏁 time";
       return;
     }
     var e = toMin(times.jend);
@@ -1073,9 +1079,21 @@ var CardKit = (function () {
     else if (e < 18 * 60) { sc = 2; why = "🏁 before 6 PM"; }
     else { sc = 0; why = "🏁 6 to 9 PM"; }
     num.textContent = (sc > 0 ? "+" : sc < 0 ? "−" : "") + Math.abs(sc);
-    num.className = sc > 0 ? "pos" : sc < 0 ? "neg" : "";
-    pts.hidden = false;
+    var T = PTIER[String(sc)];
+    num.style.color = T.c; drawRing(sc);
+    tw.textContent = T.w; tw.style.color = T.c;
     hint.textContent = why;
+  }
+  var PTIER = { "5": { c: "#16a34a", w: "Excellent" }, "4": { c: "#22c55e", w: "Very good" }, "3": { c: "#65a30d", w: "Good" },
+                "2": { c: "#d97706", w: "Fair" }, "0": { c: "#64748b", w: "No points" }, "-5": { c: "#dc2626", w: "Too late" } };
+  function drawRing(p) {
+    var r = 54, C = 2 * Math.PI * r, seg = C * 62 / 360, n = p ? Math.max(p, 0) : 0, out = "";
+    var col = p === null ? "" : PTIER[String(p)].c, track = p !== null && p < 0 ? "color-mix(in srgb, #dc2626 22%, transparent)" : "var(--line)";
+    for (var i = 0; i < 5; i++) {
+      out += '<circle cx="66" cy="66" r="' + r + '" fill="none" style="stroke:' + (i < n ? col : track) + '" stroke-width="15" stroke-linecap="round"' +
+             ' stroke-dasharray="' + seg.toFixed(2) + ' ' + C.toFixed(2) + '" transform="rotate(' + (-90 + i * 72 + 5) + ' 66 66)"/>';
+    }
+    document.querySelector("#pring svg").innerHTML = out;
   }
 
   function paintTimes() {
