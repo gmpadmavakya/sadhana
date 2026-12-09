@@ -193,6 +193,16 @@ try {
     flex: 0 0 44px; height: 44px; font-size: calc(26px * var(--fs, 1)); line-height: 1; color: var(--c);
     background: var(--chip); border: 1.5px solid var(--c); border-radius: 12px; cursor: pointer;
   }
+  .stepper output#rounds { touch-action: none; cursor: ns-resize; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .rroll { position: fixed; z-index: 60; width: 96px; height: 220px; border-radius: 18px; overflow: hidden; touch-action: none;
+    background: var(--surface, #fff); box-shadow: 0 12px 40px rgba(0,0,0,.28), 0 0 0 1.5px #db2777; opacity: 0; transform: scale(.85);
+    transition: opacity .16s ease, transform .16s ease; pointer-events: none; user-select: none; -webkit-user-select: none; }
+  .rroll.on { opacity: 1; transform: none; pointer-events: auto; }
+  .rroll .band { position: absolute; left: 6px; right: 6px; top: 90px; height: 40px; border-radius: 10px; background: color-mix(in srgb, #db2777 16%, transparent); }
+  .rroll .rows { position: absolute; left: 0; right: 0; top: 0; }
+  .rroll .r { position: absolute; left: 0; right: 0; height: 40px; display: grid; place-items: center;
+    font: 700 22px/1 "Source Serif 4", Georgia, serif; color: var(--muted); }
+  .rroll .r.cur { color: #db2777; font-size: 30px; }
   .stepper output { flex: 1; text-align: center; font: 600 calc(30px * var(--fs, 1))/1 "Source Serif 4", Georgia, serif; color: var(--c); }
 
   .scorebox { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
@@ -1069,7 +1079,7 @@ var CardKit = (function () {
   }
 
   function refresh() {
-    $("rounds").textContent = rounds;
+    $("rounds").textContent = rounds; $("rounds").setAttribute("aria-valuenow", rounds);
     $("datedisp").textContent = fmtDate($("date").value) || "Pick a date";
     paintTimes();
     paintChips();
@@ -1151,8 +1161,86 @@ var CardKit = (function () {
   });
 
   $("today").addEventListener("click", function () { $("date").value = todayISO(); refresh(); });
-  $("minus").addEventListener("click", function () { if (rounds > 0) rounds--; refresh(); });
-  $("plus").addEventListener("click", function () { rounds++; refresh(); });
+  /* rounds: tap +/−, hold +/− to repeat, or hold / swipe the number to bring up a 0–64 roller */
+  var RMAX = 64;
+  function setRounds(n) { n = Math.max(0, Math.min(RMAX, n)); if (n !== rounds) { rounds = n; refresh(); } }
+  function holdRepeat(btn, step) {
+    var t1 = null, t2 = null, fired = false;
+    function stop() { clearTimeout(t1); clearInterval(t2); t1 = t2 = null; }
+    btn.addEventListener("pointerdown", function () {
+      fired = false; stop();
+      t1 = setTimeout(function () { fired = true; var k = 0; t2 = setInterval(function () { setRounds(rounds + step); if (++k === 8) { clearInterval(t2); t2 = setInterval(function () { setRounds(rounds + step); }, 45); } }, 110); }, 420);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { btn.addEventListener(ev, stop); });
+    btn.addEventListener("click", function (e) { if (fired) { fired = false; e.preventDefault(); return; } setRounds(rounds + step); });
+    btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+  holdRepeat($("minus"), -1); holdRepeat($("plus"), 1);
+
+  (function () {
+    var out = $("rounds"), RH = 40, STEP = 26;
+    var rl = document.createElement("div"); rl.className = "rroll"; rl.setAttribute("aria-hidden", "true");
+    rl.innerHTML = '<div class="band"></div><div class="rows"></div>';
+    document.body.appendChild(rl);
+    var rowsEl = rl.querySelector(".rows"), open = false, sticky = false, drag = null, hideT = null, holdT = null;
+    function draw() {
+      var h = "";
+      for (var d = -2; d <= 2; d++) {
+        var n = rounds + d;
+        if (n < 0 || n > RMAX) continue;
+        h += '<div class="r' + (d === 0 ? " cur" : "") + '" data-n="' + n + '" style="top:' + (90 + d * RH) + 'px">' + n + '</div>';
+      }
+      rowsEl.innerHTML = h;
+    }
+    function place() {
+      var r = out.getBoundingClientRect();
+      rl.style.left = Math.round(r.left + r.width / 2 - 48) + "px";
+      rl.style.top = Math.round(Math.max(8, Math.min(window.innerHeight - 228, r.top + r.height / 2 - 110))) + "px";
+    }
+    function show(st) { clearTimeout(hideT); sticky = !!st; place(); draw(); rl.classList.add("on"); open = true; if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {} }
+    function hide(delay) { clearTimeout(hideT); hideT = setTimeout(function () { rl.classList.remove("on"); open = false; sticky = false; }, delay || 0); }
+    function startDrag(e) { drag = { y: e.clientY, v: rounds, moved: false, id: e.pointerId }; }
+    function moveDrag(e) {
+      if (!drag) return;
+      var dy = e.clientY - drag.y;
+      if (!drag.moved && Math.abs(dy) > 6) { drag.moved = true; clearTimeout(holdT); if (!open) show(false); }
+      if (drag.moved) { var n = Math.max(0, Math.min(RMAX, drag.v - Math.round(dy / STEP))); if (n !== rounds) { rounds = n; refresh(); draw(); } }
+    }
+    out.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); startDrag(e);
+      try { out.setPointerCapture(e.pointerId); } catch (x) {}
+      clearTimeout(holdT); holdT = setTimeout(function () { if (drag && !drag.moved) show(false); }, 300);
+    });
+    out.addEventListener("pointermove", moveDrag);
+    function endOut() {
+      clearTimeout(holdT);
+      if (!drag) return;
+      var moved = drag.moved; drag = null;
+      if (moved) hide(350);                       // swiped: value set, roller fades away
+      else if (open && !sticky) sticky = true;    // held without moving: keep it up to pick
+      else if (!open) show(true);                 // quick tap: open it to pick
+    }
+    out.addEventListener("pointerup", endOut);
+    out.addEventListener("pointercancel", endOut);
+    out.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    rl.addEventListener("pointerdown", function (e) { e.preventDefault(); startDrag(e); try { rl.setPointerCapture(e.pointerId); } catch (x) {} });
+    rl.addEventListener("pointermove", moveDrag);
+    rl.addEventListener("pointerup", function (e) {
+      var d = drag; drag = null; if (!d) return;
+      if (!d.moved) { var t = document.elementFromPoint(e.clientX, e.clientY), row = t && t.closest && t.closest(".r"); if (row) { setRounds(+row.getAttribute("data-n")); draw(); } }
+      hide(d.moved ? 500 : 250);
+    });
+    rl.addEventListener("wheel", function (e) { e.preventDefault(); setRounds(rounds + (e.deltaY > 0 ? 1 : -1)); draw(); hide(900); }, { passive: false });
+    document.addEventListener("pointerdown", function (e) { if (open && !rl.contains(e.target) && e.target !== out) hide(0); }, true);
+    window.addEventListener("scroll", function () { if (open) hide(0); }, { passive: true });
+    document.addEventListener("keydown", function (e) { if (open && e.key === "Escape") hide(0); });
+    out.setAttribute("tabindex", "0"); out.setAttribute("role", "spinbutton");
+    out.setAttribute("aria-valuemin", "0"); out.setAttribute("aria-valuemax", String(RMAX)); out.setAttribute("aria-label", "Japa rounds, swipe or use arrow keys");
+    out.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowUp") { e.preventDefault(); setRounds(rounds + 1); }
+      if (e.key === "ArrowDown") { e.preventDefault(); setRounds(rounds - 1); }
+    });
+  })();
 
   $("copy").addEventListener("click", function () {
     var text = build();
