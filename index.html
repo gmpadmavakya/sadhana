@@ -107,6 +107,11 @@ try {
   .japarow .ico { width: 28px; height: 28px; font-size: calc(16px * var(--fs, 1)); }
   .japarow .stepper button { flex: 0 0 38px; height: 38px; font-size: calc(22px * var(--fs, 1)); }
   .japarow .stepper output { font-size: calc(26px * var(--fs, 1)); }
+  .japarow .t-score { display: flex; flex-direction: column; }
+  .japarow .t-score .scorebox { flex: 1; justify-content: center; align-items: baseline; align-content: center; flex-wrap: wrap; margin: 6px 0; }
+  .japarow .t-score #scorenum { font-size: calc(48px * var(--fs, 1)); }
+  .japarow .t-score .pts { font-size: calc(18px * var(--fs, 1)); }
+  .japarow .t-score .hint { text-align: center; }
 
   input[type="text"], input[type="tel"], textarea {
     display: block; width: 100%; min-width: 0; font: inherit; font-size: calc(16px * var(--fs, 1)); color: var(--ink);
@@ -195,7 +200,22 @@ try {
   }
   .early { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
   .early .etop { display: flex; align-items: center; gap: 6px; font-size: calc(14px * var(--fs, 1)); color: var(--muted); font-weight: 600; }
-  .early .etop .elbl { flex: 1; min-width: 0; }
+  .early .etop { gap: 8px; }
+  .early .eico { flex: 0 0 auto; font-size: calc(30px * var(--fs, 1)); line-height: 1; }
+  .early .etop .elbl { flex: 1; min-width: 0; line-height: 1.25; }
+  .early .etop .elbl .l1 { white-space: nowrap; }
+  html[data-fsl] .early .etop .elbl .l1 { white-space: normal; }
+  @media (max-width: 359px) { .early .etop .elbl .l1 { white-space: normal; } }
+  .early .etop .elbl b { white-space: nowrap; }
+  html[data-fsl] .early .stepper { gap: 4px; }
+  html[data-fsl] .early .stepper button { flex-basis: 32px; }
+  html[data-fsl] .early .stepper .eall { padding: 0 5px; font-size: 13px; }
+  .early .stepper .eall { white-space: nowrap; }
+  html[data-fsl] .early .stepper output { min-width: 0; }
+  .early .ebtn { font-size: calc(18px * var(--fs, 1)); flex: 0 0 auto; }
+  .early .etop .elbl b { color: var(--ink); font-size: calc(15px * var(--fs, 1)); }
+  .early { --c: #ec6fa6; }
+  .early .stepper button { background: color-mix(in srgb, var(--c) 14%, var(--surface)); border-color: color-mix(in srgb, var(--c) 55%, transparent); }
   .early .ebtn { border: 0; background: none; padding: 4px 6px; border-radius: 8px; cursor: pointer; font: inherit; color: var(--c); font-weight: 700; }
   .early .stepper { margin-top: 6px; }
   .early .stepper button { flex: 0 0 34px; height: 34px; font-size: calc(18px * var(--fs, 1)); }
@@ -575,8 +595,8 @@ try {
         <button type="button" id="plus" aria-label="One round more">+</button>
       </div>
       <div class="early" id="early">
-        <div class="etop"><span class="elbl">🌄 Rounds before <b id="ehourlbl">8 AM</b></span>
-          <button type="button" class="ebtn" id="eedit" aria-expanded="false" aria-label="Edit the hour">✏️ Edit</button></div>
+        <div class="etop"><span class="eico" aria-hidden="true">🌄</span><span class="elbl"><span class="l1">Rounds before</span><br><b id="ehourlbl">8 AM</b></span>
+          <button type="button" class="ebtn" id="eedit" aria-expanded="false" aria-label="Edit the hour" title="Edit the hour">✏️</button></div>
         <div class="ehour" id="ehourrow" hidden><span>Count rounds before</span>
           <select id="ehour" aria-label="Hour for early rounds"></select></div>
         <div class="stepper">
@@ -1248,7 +1268,7 @@ var CardKit = (function () {
     $("eedit").addEventListener("click", function () {
       var row = $("ehourrow"), opening = row.hidden;
       row.hidden = !opening; $("eedit").setAttribute("aria-expanded", opening ? "true" : "false");
-      $("eedit").textContent = opening ? "✔️ Done" : "✏️ Edit";
+      $("eedit").textContent = opening ? "✔️" : "✏️";
       if (opening) sel.focus();
     });
     sel.addEventListener("change", function () {
