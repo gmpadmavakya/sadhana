@@ -193,6 +193,18 @@ try {
     flex: 0 0 44px; height: 44px; font-size: calc(26px * var(--fs, 1)); line-height: 1; color: var(--c);
     background: var(--chip); border: 1.5px solid var(--c); border-radius: 12px; cursor: pointer;
   }
+  .early { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .early .etop { display: flex; align-items: center; gap: 6px; font-size: calc(14px * var(--fs, 1)); color: var(--muted); font-weight: 600; }
+  .early .etop .elbl { flex: 1; min-width: 0; }
+  .early .ebtn { border: 0; background: none; padding: 4px 6px; border-radius: 8px; cursor: pointer; font: inherit; color: var(--c); font-weight: 700; }
+  .early .stepper { margin-top: 6px; }
+  .early .stepper button { flex: 0 0 34px; height: 34px; font-size: calc(18px * var(--fs, 1)); }
+  .early .stepper output { font-size: calc(20px * var(--fs, 1)); }
+  .early .stepper .eall { flex: 0 0 auto; width: auto; padding: 0 10px; font-size: calc(13px * var(--fs, 1)); font-weight: 700; }
+  .early .ehour { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: calc(14px * var(--fs, 1)); color: var(--muted); }
+  .early .ehour select { flex: 1; min-height: 36px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--input); color: var(--ink); font: inherit; padding: 0 8px; }
+  .early .eerr { margin-top: 6px; font-size: calc(13px * var(--fs, 1)); color: var(--bad); font-weight: 700; }
+  .early.bad .stepper output { color: var(--bad); }
   .stepper output#rounds { touch-action: none; cursor: ns-resize; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .rroll { position: fixed; z-index: 60; width: 96px; height: 220px; border-radius: 18px; overflow: hidden; touch-action: none;
     background: var(--surface, #fff); box-shadow: 0 12px 40px rgba(0,0,0,.28), 0 0 0 1.5px #db2777; opacity: 0; transform: scale(.85);
@@ -431,6 +443,11 @@ try {
   .sc .rounds { padding: 12px 10px 14px; text-align: center; display: flex; flex-direction: column; }
   .sc .rounds .big { flex: 1; display: grid; place-items: center; font-size: 84px; font-weight: 800; line-height: 1; color: #db2777; letter-spacing: -.03em; }
   .sc .rounds .big { font-size: 88px; }
+  .sc .early { align-self: stretch; margin: 2px 4px 10px; padding: 8px 10px; border-radius: 12px; background: #fdf2f8; border: 1.5px solid #fbcfe8;
+    display: flex; align-items: baseline; justify-content: center; gap: 6px; color: #9d174d; font-size: 15px; font-weight: 700; }
+  .sc .early b { font-size: 26px; font-weight: 800; color: #db2777; letter-spacing: -.02em; }
+  .sc .early.bad { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+  .sc .early.bad b { color: #b91c1c; }
   .sc .vow { align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; font-size: 16px; font-weight: 800; }
   .sc .vow.ok { background: #dcfce7; color: #15803d; }
   .sc .vow.low { background: #fee2e2; color: #b91c1c; }
@@ -556,6 +573,19 @@ try {
         <button type="button" id="minus" aria-label="One round fewer">−</button>
         <output id="rounds" aria-live="polite">16</output>
         <button type="button" id="plus" aria-label="One round more">+</button>
+      </div>
+      <div class="early" id="early">
+        <div class="etop"><span class="elbl">🌄 Rounds before <b id="ehourlbl">8 AM</b></span>
+          <button type="button" class="ebtn" id="eedit" aria-expanded="false" aria-label="Edit the hour">✏️ Edit</button></div>
+        <div class="ehour" id="ehourrow" hidden><span>Count rounds before</span>
+          <select id="ehour" aria-label="Hour for early rounds"></select></div>
+        <div class="stepper">
+          <button type="button" id="eminus" aria-label="One early round fewer">−</button>
+          <output id="erounds" aria-live="polite">—</output>
+          <button type="button" id="eplus" aria-label="One early round more">+</button>
+          <button type="button" class="eall" id="eall" aria-label="Set early rounds equal to total">= All</button>
+        </div>
+        <div class="eerr" id="eerr" hidden></div>
       </div>
     </section>
     <section class="field t-score" style="--c:#ca8a04">
@@ -807,6 +837,11 @@ var CardKit = (function () {
     return s + '</svg>';
   }
 
+  function earlyBox(d) {
+    if (d.early === null || d.early === undefined) return "";
+    var h = (d.earlyHour % 12 || 12) + (d.earlyHour >= 12 ? " PM" : " AM");
+    return '<div class="early' + (d.earlyBad ? " bad" : "") + '">' + (d.earlyBad ? "⚠️ " : "🌄 ") + '<b>' + d.early + '</b> before ' + h + '</div>';
+  }
   function vow(n) {
     if (n === 16) return '<span class="vow ok">✅ 16 rounds completed</span>';
     if (n < 16) return '<span class="vow low">🚩 ' + (16 - n) + ' short of 16</span>';
@@ -842,7 +877,7 @@ var CardKit = (function () {
 
       '<div class="hero">' +
         '<div class="t score" style="--c:#ca8a04"><div class="lbl"><span class="ico">⭐</span>Japa score</div>' + ring(sc) + '</div>' +
-        '<div class="t rounds" style="--c:#db2777"><div class="lbl"><span class="ico">📿</span>Japa rounds</div><div class="big">' + d.rounds + '</div>' + vow(d.rounds) + '</div>' +
+        '<div class="t rounds" style="--c:#db2777"><div class="lbl"><span class="ico">📿</span>Japa rounds</div><div class="big">' + d.rounds + '</div>' + earlyBox(d) + vow(d.rounds) + '</div>' +
       '</div><div class="gap"></div>' +
 
       '<div class="t tl">' +
@@ -897,6 +932,10 @@ var CardKit = (function () {
   }
   function saveItems() { try { localStorage.setItem(ITEMS_KEY, JSON.stringify(items)); } catch (e) {} }
   var rounds = 16;
+  var early = null;                 /* rounds done before the early hour; null = not entered */
+  var EHKEY = "sadhana-early-hour", earlyHour = 8;
+  try { var eh0 = parseInt(localStorage.getItem(EHKEY), 10); if (eh0 >= 0 && eh0 <= 23) earlyHour = eh0; } catch (e) {}
+  function hourLbl(h) { return (h % 12 || 12) + (h >= 12 ? " PM" : " AM"); }
   var startTouched = false, endTouched = false;
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var PRESETS = ["15 min", "30 min", "45 min", "1 hr", "0 min"];
@@ -928,10 +967,11 @@ var CardKit = (function () {
     Object.keys(times).forEach(function (k) { if (s.times && typeof s.times[k] === "string") times[k] = s.times[k]; });
     durIds.forEach(function (k) { if (s.dur && typeof s.dur[k] === "string") dur[k] = s.dur[k]; });
     if (typeof s.rounds === "number") rounds = s.rounds;
+    if (typeof s.early === "number") early = s.early;
     if (s.yn) Object.keys(s.yn).forEach(function (k) { if (s.yn[k] === "Yes" || s.yn[k] === "No") yn[k] = s.yn[k]; });
   }
   function save() {
-    var s = { rounds: rounds, times: times, dur: dur, yn: yn };
+    var s = { rounds: rounds, early: early, times: times, dur: dur, yn: yn };
     textIds.forEach(function (id) { s[id] = $(id).value; });
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
   }
@@ -946,6 +986,7 @@ var CardKit = (function () {
       ["To bed", "🌙", fmtTime(times.bed)],
       ["Wake up", "🌅", fmtTime(times.wake)],
       ["Japa rounds", "📿", String(rounds)],
+      ["Before " + hourLbl(earlyHour), "🌄", early === null ? "" : String(early)],
       ["Japa start", "🧘", fmtTime(times.jstart)],
       ["Japa finish", "🏁", fmtTime(times.jend)],
       ["Sravanam time", "🎧", dur.sravanam],
@@ -1080,6 +1121,11 @@ var CardKit = (function () {
 
   function refresh() {
     $("rounds").textContent = rounds; $("rounds").setAttribute("aria-valuenow", rounds);
+    $("erounds").textContent = early === null ? "—" : early; $("ehourlbl").textContent = hourLbl(earlyHour);
+    var ebad = early !== null && early > rounds;
+    $("early").classList.toggle("bad", ebad);
+    $("eerr").hidden = !ebad;
+    if (ebad) $("eerr").textContent = "⚠️ Rounds before " + hourLbl(earlyHour) + " (" + early + ") can't be more than the day's total (" + rounds + ").";
     $("datedisp").textContent = fmtDate($("date").value) || "Pick a date";
     paintTimes();
     paintChips();
@@ -1177,6 +1223,41 @@ var CardKit = (function () {
   }
   holdRepeat($("minus"), -1); holdRepeat($("plus"), 1);
 
+  /* early rounds (before a set hour): smaller counter, hour editable and kept on this device */
+  function setEarly(n) { early = n === null ? null : Math.max(0, Math.min(RMAX, n)); refresh(); }
+  (function () {
+    function bind(btn, step) {
+      var t1 = null, t2 = null, fired = false;
+      function stop() { clearTimeout(t1); clearInterval(t2); t1 = t2 = null; }
+      btn.addEventListener("pointerdown", function () {
+        fired = false; stop();
+        t1 = setTimeout(function () { fired = true; t2 = setInterval(function () { setEarly((early || 0) + step); }, 110); }, 420);
+      });
+      ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { btn.addEventListener(ev, stop); });
+      btn.addEventListener("click", function () {
+        if (fired) { fired = false; return; }
+        if (early === null) setEarly(step > 0 ? 1 : 0); else setEarly(early + step);
+      });
+      btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    }
+    bind($("eminus"), -1); bind($("eplus"), 1);
+    $("eall").addEventListener("click", function () { setEarly(rounds); });
+    var sel = $("ehour"), h = "";
+    for (var i = 3; i <= 14; i++) h += '<option value="' + i + '">' + hourLbl(i) + '</option>';
+    sel.innerHTML = h; sel.value = String(earlyHour);
+    $("eedit").addEventListener("click", function () {
+      var row = $("ehourrow"), opening = row.hidden;
+      row.hidden = !opening; $("eedit").setAttribute("aria-expanded", opening ? "true" : "false");
+      $("eedit").textContent = opening ? "✔️ Done" : "✏️ Edit";
+      if (opening) sel.focus();
+    });
+    sel.addEventListener("change", function () {
+      earlyHour = parseInt(sel.value, 10);
+      try { localStorage.setItem(EHKEY, String(earlyHour)); } catch (e) {}
+      refresh();
+    });
+  })();
+
   (function () {
     var out = $("rounds"), RH = 40, STEP = 26;
     var rl = document.createElement("div"); rl.className = "rroll"; rl.setAttribute("aria-hidden", "true");
@@ -1263,7 +1344,7 @@ var CardKit = (function () {
     Object.keys(times).forEach(function (k) { times[k] = ""; });
     durIds.forEach(function (k) { dur[k] = ""; });
     Object.keys(yn).forEach(function (k) { delete yn[k]; });
-    rounds = 16; startTouched = false; endTouched = false; $("date").value = todayISO();
+    rounds = 16; early = null; startTouched = false; endTouched = false; $("date").value = todayISO();
     refresh(); flash("Cleared");
   });
 
@@ -1577,7 +1658,7 @@ var CardKit = (function () {
   var cardFile = null, cardBusy = null, cardTimer = null, mode = "card";
   function cardData() {
     return { name: $("name").value.trim().replace(/\s+/g, " "), date: $("date").value,
-             bed: times.bed, wake: times.wake, jstart: times.jstart, jend: times.jend, rounds: rounds,
+             bed: times.bed, wake: times.wake, jstart: times.jstart, jend: times.jend, rounds: rounds, early: early, earlyHour: earlyHour, earlyBad: early !== null && early > rounds,
              items: items.map(function (it) { return { name: it.name, emoji: it.emoji, v: yn[it.id] || "" }; }),
              sravanam: dur.sravanam, reading: dur.reading, sanga: dur.sangha, sevatime: dur.sevatime,
              seva: $("seva").value.trim().replace(/\s*\n\s*/g, ", ") };
