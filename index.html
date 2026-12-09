@@ -433,6 +433,7 @@ try {
   .sc .st .k { font-size: 16px; font-weight: 700; color: var(--c); }
   .sc .st .v { font-size: 21px; font-weight: 800; margin: 2px 0 6px; white-space: nowrap; letter-spacing: -.01em; }
   .sc .st .v i { font-style: normal; color: var(--c); margin: 0 3px; }
+  .sc .st .v .ap { font-size: .55em; font-weight: 700; margin-left: 2px; letter-spacing: .02em; opacity: .7; }
   .sc .pill { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--c); color: #fff; font-size: 15px; font-weight: 700; }
   .sc .track { display: block; width: 100%; height: auto; overflow: visible; }
 
@@ -702,11 +703,11 @@ var CardKit = (function () {
   function toMin(v) { var p = v.split(":"); return +p[0] * 60 + +p[1]; }
   function fmt(v, ampm) { if (!v) return ""; var p = v.split(":"), h = +p[0], ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + p[1] + (ampm === false ? "" : " " + ap); }
   function fmtDur(m) { var h = Math.floor(m / 60), r = m % 60, o = []; if (h) o.push(h + " hr"); if (r || !h) o.push(r + " min"); return o.join(" "); }
+  function fmtS(v) { var h = +v.split(":")[0]; return fmt(v, false) + '<span class="ap">' + (h >= 12 ? "PM" : "AM") + "</span>"; }
   function span(a, b) { return (toMin(b) - toMin(a) + 1440) % 1440; }
   function range(a, b) {          // "5:30 → 7:30 AM" when both share AM/PM, else full
     if (!a || !b) return a ? fmt(a) + " → ?" : b ? "? → " + fmt(b) : "—";
-    var same = (toMin(a) >= 720) === (toMin(b) >= 720);
-    return (same ? fmt(a, false) : fmt(a)) + "<i>→</i>" + fmt(b);
+    return fmtS(a) + "<i>→</i>" + fmtS(b);
   }
   function score(js, je) {
     if (!je) return null;
