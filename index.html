@@ -322,7 +322,7 @@ try {
   #dial { display: block; width: 100%; max-width: 280px; margin: 10px auto; touch-action: none; user-select: none; -webkit-user-select: none; }
   .statsrow { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; font-size: calc(15px * var(--fs, 1)); color: var(--muted); }
   .statsrow input { width: 22px; height: 22px; margin-top: 1px; flex: 0 0 auto; accent-color: #2563eb; }
-  /* iPhone-style time wheels */
+  /* wheel picker for times */
   .wheels { position: relative; display: flex; justify-content: center; align-items: stretch; gap: 2px; height: 220px; margin: 6px auto 14px; max-width: 300px; }
   .wheels::before {
     content: ""; position: absolute; left: 0; right: 0; top: 88px; height: 44px; border-radius: 12px; pointer-events: none;
@@ -731,7 +731,7 @@ try {
     <div class="pickrow"><div class="lbl2">Time picker</div>
       <div class="pickseg" role="group" aria-label="Time picker style">
         <button type="button" id="pkdial" aria-pressed="true">🕐 Clock dial</button>
-        <button type="button" id="pkroll" aria-pressed="false">🎚️ iPhone roller</button>
+        <button type="button" id="pkroll" aria-pressed="false">🎚️ Wheel picker</button>
       </div></div>
     <label class="statsrow" id="statsrow"><input type="checkbox" id="statson" checked> <span>Share anonymous usage counts (no names, no entries, no personal data)</span></label>
     <button type="button" class="link-btn" id="reset">Clear all fields</button>
@@ -756,7 +756,7 @@ try {
       <button type="button" id="tcancel">Cancel</button>
       <button type="button" class="ok" id="tok">OK</button>
     </div>
-    <button type="button" class="pswitch" data-pick="roller">Use iPhone roller instead</button>
+    <button type="button" class="pswitch" data-pick="roller">Use wheel picker view</button>
   </div>
 </div>
 
@@ -774,7 +774,7 @@ try {
       <button type="button" id="wcancel">Cancel</button>
       <button type="button" class="ok" id="wok">OK</button>
     </div>
-    <button type="button" class="pswitch" data-pick="dial">Use clock dial instead</button>
+    <button type="button" class="pswitch" data-pick="dial">Use clock dial view</button>
   </div>
 </div>
 
@@ -1616,7 +1616,7 @@ var CardKit = (function () {
   wsheet.addEventListener("click", function (e) { if (e.target === wsheet) closeRoller(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !wsheet.hidden) closeRoller(); });
 
-  /* time picker preference: clock dial (default) or iPhone roller, kept on this device */
+  /* time picker preference: clock dial (default) or wheel picker, kept on this device */
   var PKEY = "sadhana-picker", picker = "dial";
   try { if (localStorage.getItem(PKEY) === "roller") picker = "roller"; } catch (e) {}
   function setPicker(p) {
@@ -1737,7 +1737,7 @@ var CardKit = (function () {
   (function () {
     var ov = $("helpov"), sc = $("hsc"), last = null;
     function open() {
-      ov.querySelectorAll("img[data-src]").forEach(function (im) { im.src = im.getAttribute("data-src") + "?v=2"; im.removeAttribute("data-src"); });
+      ov.querySelectorAll("img[data-src]").forEach(function (im) { im.src = im.getAttribute("data-src") + "?v=3"; im.removeAttribute("data-src"); });
       last = document.activeElement; ov.hidden = false; document.body.style.overflow = "hidden";
       sc.scrollTop = 0; $("hclose").focus(); if (typeof track === "function") track("help");
     }
