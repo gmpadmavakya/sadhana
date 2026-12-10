@@ -440,7 +440,7 @@ try {
   .sc .greet { font-family: var(--serif); text-align: center; font-size: 15px; line-height: 1.5; color: var(--muted); }
   .sc .title { font-family: var(--serif); font-weight: 700; text-align: center; font-size: 26px; line-height: 1.2; margin: 6px 0 14px; color: #db2777; }
 
-  .sc .t { background: #fff; border-radius: 18px; box-shadow: 0 1px 2px rgba(28,34,48,.06), 0 4px 14px rgba(28,34,48,.07); }
+  .sc .t { background: #fff; border-radius: 18px; box-shadow: 0 0 0 1px rgba(28,34,48,.05), 0 0 14px rgba(28,34,48,.08); }
   .sc .gap { height: 12px; }
   .sc .lbl { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: var(--muted); }
   .sc .ico { width: 30px; height: 30px; flex: 0 0 auto; border-radius: 9px; display: grid; place-items: center; font-size: 17px;
@@ -1724,7 +1724,7 @@ var CardKit = (function () {
   }
   function drawCard() {
     $("cardscale").innerHTML = CardKit.render(cardData());
-    fitCard(); fitStats(); showImgPreview(null);
+    fitCard(); fitStats();
     cardFile = null;                                      // stale until rebuilt
     clearTimeout(cardTimer);
     if (mode === "card") cardTimer = setTimeout(buildCardFile, 700);
@@ -1743,13 +1743,18 @@ var CardKit = (function () {
   function showImgPreview(blob) {
     var wrap = $("cardwrap"), img = $("cardimg");
     if (prevURL) { URL.revokeObjectURL(prevURL); prevURL = null; }
-    if (!blob) { if (img) img.remove(); $("cardscale").style.opacity = ""; return; }
+    if (!blob) { if (img) img.remove(); $("cardscale").style.opacity = ""; return; }   // fallback: live layout
     if (!img) { img = document.createElement("img"); img.id = "cardimg"; img.alt = "Card preview"; wrap.appendChild(img); }
     var k = Math.min(1, wrap.clientWidth / 540); img.style.left = $("cardscale").style.left; img.style.width = (540 * k) + "px";
     prevURL = URL.createObjectURL(blob);
     img.onload = function () { $("cardscale").style.opacity = "0"; };
     img.src = prevURL;
   }
+  /* first paint: keep the live layout invisible until the image is ready (or 3 s pass) */
+  $("cardscale").style.opacity = "0";
+  setTimeout(function () { if (!$("cardimg")) $("cardscale").style.opacity = ""; }, 3000);
+  /* card fonts are embedded; refit and redraw once they have loaded so sizes are measured with the real fonts */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { drawCard(); });
   function fileName() { return "sadhana-card-" + ($("date").value || todayISO()) + ".png"; }
   var isWebKit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|CriOS|Android/.test(navigator.userAgent);
   function buildCardFile() {
@@ -1766,7 +1771,7 @@ var CardKit = (function () {
       cardFile = new File([blob], fileName(), { type: "image/png" });
       showImgPreview(blob);
       return cardFile;
-    }, function (e) { cardBusy = null; throw e; });
+    }, function (e) { cardBusy = null; showImgPreview(null); throw e; });
     return cardBusy;
   }
   function download(file) {
