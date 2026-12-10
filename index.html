@@ -481,10 +481,12 @@ try {
 
   /* timeline */
   .sc .tl { padding: 14px 16px 12px; }
-  .sc .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 14px; }
+  .sc .stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin: 0 0 14px; }
   .sc .st { border-radius: 12px; padding: 8px 10px 9px; background: color-mix(in srgb, var(--c) 8%, #fff); border: 1.5px solid color-mix(in srgb, var(--c) 22%, #fff); }
   .sc .st .k { font-size: 16px; font-weight: 700; color: var(--c); }
-  .sc .st .v { font-size: 21px; font-weight: 800; margin: 2px 0 6px; white-space: nowrap; letter-spacing: -.01em; }
+  .sc .st .sth { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .sc .st .sth .pill { padding: 2px 9px; font-size: 14px; white-space: nowrap; }
+  .sc .st .v { font-size: 28px; font-weight: 800; margin: 6px 0 2px; white-space: nowrap; letter-spacing: -.02em; overflow: hidden; }
   .sc .st .v i { font-style: normal; color: var(--c); margin: 0 3px; }
   .sc .st .v .ap { font-size: .55em; font-weight: 700; margin-left: 2px; letter-spacing: .02em; opacity: .7; }
   .sc .pill { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--c); color: #fff; font-size: 15px; font-weight: 700; }
@@ -910,8 +912,8 @@ var CardKit = (function () {
 
       '<div class="t tl">' +
         '<div class="stats">' +
-          '<div class="st" style="--c:#4f46e5"><div class="k">🌙 Sleep</div><div class="v">' + range(d.bed, d.wake) + '</div>' + (rest ? '<span class="pill">😴 ' + rest + ' rest</span>' : "") + '</div>' +
-          '<div class="st" style="--c:#db2777"><div class="k">🧘 Japa</div><div class="v">' + range(d.jstart, d.jend) + '</div>' + (jdur ? '<span class="pill">⏱ ' + jdur + '</span>' : "") + '</div>' +
+          '<div class="st" style="--c:#4f46e5"><div class="sth"><div class="k">🌙 Sleep</div>' + (rest ? '<span class="pill">😴 ' + rest + '</span>' : "") + '</div><div class="v">' + range(d.bed, d.wake) + '</div></div>' +
+          '<div class="st" style="--c:#db2777"><div class="sth"><div class="k">🧘 Japa</div>' + (jdur ? '<span class="pill">⏱ ' + jdur + '</span>' : "") + '</div><div class="v">' + range(d.jstart, d.jend) + '</div></div>' +
         '</div>' + timeline(d, sc) +
       '</div><div class="gap"></div>' +
 
@@ -1714,10 +1716,19 @@ var CardKit = (function () {
   }
   function drawCard() {
     $("cardscale").innerHTML = CardKit.render(cardData());
-    fitCard();
+    fitCard(); fitStats();
     cardFile = null;                                      // stale until rebuilt
     clearTimeout(cardTimer);
     if (mode === "card") cardTimer = setTimeout(buildCardFile, 700);
+  }
+  /* card time ranges: start big, shrink a box only when its text would not fit */
+  function fitStats() {
+    document.querySelectorAll("#cardscale .st .v").forEach(function (v) {
+      v.style.fontSize = "";
+      if (!v.clientWidth) return;
+      var base = parseFloat(getComputedStyle(v).fontSize);
+      if (v.scrollWidth > v.clientWidth) v.style.fontSize = Math.floor(base * v.clientWidth / v.scrollWidth * 0.97 * 10) / 10 + "px";
+    });
   }
   function fileName() { return "sadhana-card-" + ($("date").value || todayISO()) + ".png"; }
   var isWebKit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|CriOS|Android/.test(navigator.userAgent);
@@ -1781,7 +1792,7 @@ var CardKit = (function () {
     $("sharecard").hidden = !card; $("savecard").hidden = !card; $("sharehint").hidden = !card;
     $("send").hidden = card; $("copy").hidden = card;
     try { localStorage.setItem("sadhana-mode", mode); } catch (e) {}
-    if (card) { fitCard(); if (!cardFile) { clearTimeout(cardTimer); cardTimer = setTimeout(buildCardFile, 300); } }
+    if (card) { fitCard(); fitStats(); if (!cardFile) { clearTimeout(cardTimer); cardTimer = setTimeout(buildCardFile, 300); } }
   }
   $("tabcard").addEventListener("click", function () { setMode("card"); });
   $("tabtext").addEventListener("click", function () { setMode("text"); });
