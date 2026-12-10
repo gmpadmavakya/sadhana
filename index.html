@@ -109,6 +109,7 @@ try {
   .japarow .stepper output { font-size: calc(26px * var(--fs, 1)); }
   .japarow .t-score { display: flex; flex-direction: column; }
   .japarow .t-score .scorebox { flex: 1; justify-content: center; align-items: baseline; align-content: center; flex-wrap: wrap; margin: 6px 0; }
+  .jwarn { margin-top: 6px; font-size: calc(13px * var(--fs, 1)); font-weight: 700; color: var(--bad); text-align: center; }
   .pring { position: relative; width: min(100%, 118px); aspect-ratio: 1; margin: 6px auto 4px; flex: 0 0 auto; }
   .pring svg { display: block; width: 100%; height: 100%; }
   .pring .c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
@@ -588,6 +589,7 @@ try {
         <button type="button" class="tbtn empty" data-time="jend" aria-label="Japa end time" style="--c:#65a30d">End</button>
       </div>
       <div class="jdur" id="jdur" hidden></div>
+      <div class="jwarn" id="jwarn" hidden>⚠️ Finish is earlier than start, so it counts as after midnight (−5). Check the AM/PM on both times.</div>
     </div>
   </section>
 
@@ -1060,8 +1062,9 @@ var CardKit = (function () {
     if (times.jstart && times.jend) {
       var mins = (toMin(times.jend) - toMin(times.jstart) + 1440) % 1440;
       d.textContent = "Japa duration: " + fmtDur(mins);
+      $("jwarn").hidden = !(toMin(times.jend) < toMin(times.jstart));
       d.hidden = false;
-    } else { d.hidden = true; }
+    } else { d.hidden = true; $("jwarn").hidden = true; }
 
     var num = $("scorenum"), pts = $("scorepts"), hint = $("scorehint"), tw = $("tierw");
     num.className = "";
