@@ -110,6 +110,7 @@ try {
   .japarow .t-score { display: flex; flex-direction: column; }
   .japarow .t-score .scorebox { flex: 1; justify-content: center; align-items: baseline; align-content: center; flex-wrap: wrap; margin: 6px 0; }
   .jwarn { margin-top: 6px; font-size: calc(13px * var(--fs, 1)); font-weight: 700; color: var(--bad); text-align: center; }
+  #cardimg { position: absolute; top: 0; left: 0; height: auto; display: block; pointer-events: none; }
   .pring { position: relative; width: min(100%, 118px); aspect-ratio: 1; margin: 6px auto 4px; flex: 0 0 auto; }
   .pring svg { display: block; width: 100%; height: 100%; }
   .pring .c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
@@ -1719,10 +1720,11 @@ var CardKit = (function () {
     inner.style.transform = "scale(" + k + ")";
     inner.style.left = Math.max(0, (wrap.clientWidth - 540 * k) / 2) + "px";
     wrap.style.height = Math.ceil(inner.offsetHeight * k) + "px";
+    var im = $("cardimg"); if (im) { im.style.left = inner.style.left; im.style.width = (540 * k) + "px"; }
   }
   function drawCard() {
     $("cardscale").innerHTML = CardKit.render(cardData());
-    fitCard(); fitStats();
+    fitCard(); fitStats(); showImgPreview(null);
     cardFile = null;                                      // stale until rebuilt
     clearTimeout(cardTimer);
     if (mode === "card") cardTimer = setTimeout(buildCardFile, 700);
@@ -1735,6 +1737,18 @@ var CardKit = (function () {
       var base = parseFloat(getComputedStyle(v).fontSize);
       if (v.scrollWidth > v.clientWidth) v.style.fontSize = Math.floor(base * v.clientWidth / v.scrollWidth * 0.97 * 10) / 10 + "px";
     });
+  }
+  /* once the PNG is built, show that exact image as the preview (Safari can draw hairlines in the scaled live layout) */
+  var prevURL = null;
+  function showImgPreview(blob) {
+    var wrap = $("cardwrap"), img = $("cardimg");
+    if (prevURL) { URL.revokeObjectURL(prevURL); prevURL = null; }
+    if (!blob) { if (img) img.remove(); $("cardscale").style.opacity = ""; return; }
+    if (!img) { img = document.createElement("img"); img.id = "cardimg"; img.alt = "Card preview"; wrap.appendChild(img); }
+    var k = Math.min(1, wrap.clientWidth / 540); img.style.left = $("cardscale").style.left; img.style.width = (540 * k) + "px";
+    prevURL = URL.createObjectURL(blob);
+    img.onload = function () { $("cardscale").style.opacity = "0"; };
+    img.src = prevURL;
   }
   function fileName() { return "sadhana-card-" + ($("date").value || todayISO()) + ".png"; }
   var isWebKit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|CriOS|Android/.test(navigator.userAgent);
@@ -1750,6 +1764,7 @@ var CardKit = (function () {
       cardBusy = null;
       if (!blob) throw new Error("empty image");
       cardFile = new File([blob], fileName(), { type: "image/png" });
+      showImgPreview(blob);
       return cardFile;
     }, function (e) { cardBusy = null; throw e; });
     return cardBusy;
