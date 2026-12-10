@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -31,7 +31,7 @@
 <script>
 try {
   var t = localStorage.getItem("sadhana-theme");
-  if (t !== "dark" && t !== "light") t = (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  if (t !== "dark" && t !== "light") t = "light";            // first visit: light, until they flip the switch
   document.documentElement.setAttribute("data-theme", t);
   var fs = parseFloat(localStorage.getItem("sadhana-fs"));
   if (fs >= 0.85 && fs <= 1.5) { document.documentElement.style.setProperty("--fs", fs); if (fs >= 1.25 || (fs >= 1.12 && window.innerWidth < 360)) document.documentElement.setAttribute("data-fsl", ""); }
