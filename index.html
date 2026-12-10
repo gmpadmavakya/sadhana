@@ -817,7 +817,7 @@ var CardKit = (function () {
       return s;
     }
     var nightEnd = x(6 * 60);                                   // 6 AM
-    var s = '<svg class="track" viewBox="-4 0 472 150" xmlns="http://www.w3.org/2000/svg">' +
+    var s = '<svg class="track" viewBox="-4 0 472 140" xmlns="http://www.w3.org/2000/svg">' +
       '<defs><linearGradient id="gs" x1="0" x2="1"><stop offset="0" stop-color="#4338ca"/><stop offset="1" stop-color="#6366f1"/></linearGradient>' +
       '<linearGradient id="gj" x1="0" x2="1"><stop offset="0" stop-color="#db2777"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs>' +
       // night / day bands
@@ -840,30 +840,29 @@ var CardKit = (function () {
     Z.forEach(function (z) {
       var t = TIER[z[2]], zx = z[0] / 1440 * W, zw = (z[1] - z[0]) / 1440 * W, lab = (+z[2] > 0 ? "+" : +z[2] < 0 ? "−" : "") + Math.abs(+z[2]);
       var lx = zx + zw / 2;
-      if (Math.abs(lx - fxm) < 26) {                 // step aside from the finish marker
-        lx = (fxm + 28 <= zx + zw - 8) ? fxm + 28 : (fxm - 28 >= zx + 8 ? fxm - 28 : lx);
+      if (Math.abs(lx - fxm) < 30) {                 // step aside from the finish marker
+        lx = (fxm + 32 <= zx + zw - 10) ? fxm + 32 : (fxm - 32 >= zx + 10 ? fxm - 32 : null);
       }
-      s += '<rect x="' + zx.toFixed(1) + '" y="82" width="' + zw.toFixed(1) + '" height="22" fill="' + t.zone + '"/>' +
-           '<text x="' + lx.toFixed(1) + '" y="98" font-size="14" font-weight="800" fill="' + t.zt + '" text-anchor="middle" font-family="Plus Jakarta Sans">' + lab + '</text>';
+      s += '<rect x="' + zx.toFixed(1) + '" y="82" width="' + zw.toFixed(1) + '" height="28" fill="' + t.zone + '"/>' +
+           (lx === null ? "" : '<text x="' + lx.toFixed(1) + '" y="102.5" font-size="18" font-weight="800" fill="' + t.zt + '" text-anchor="middle" font-family="Plus Jakarta Sans">' + lab + '</text>');
     });
     // japa finish marker through the zones
     if (d.jend) {
       var fx = x(toMin(d.jend));
-      s += '<line x1="' + fx.toFixed(1) + '" x2="' + fx.toFixed(1) + '" y1="40" y2="106" stroke="#1c2230" stroke-width="2" stroke-dasharray="3 2"/>' +
-           '<circle cx="' + fx.toFixed(1) + '" cy="93" r="12" fill="#fff" stroke="' + (sc ? TIER[String(sc.p)].c : "#1c2230") + '" stroke-width="3"/>' +
-           '<text x="' + fx.toFixed(1) + '" y="98.5" font-size="13" text-anchor="middle">🏁</text>';
+      s += '<line x1="' + fx.toFixed(1) + '" x2="' + fx.toFixed(1) + '" y1="40" y2="112" stroke="#1c2230" stroke-width="2" stroke-dasharray="3 2"/>' +
+           '<circle cx="' + fx.toFixed(1) + '" cy="96" r="13" fill="#fff" stroke="' + (sc ? TIER[String(sc.p)].c : "#1c2230") + '" stroke-width="3"/>' +
+           '<text x="' + fx.toFixed(1) + '" y="101.5" font-size="14" text-anchor="middle">🏁</text>';
     }
     // midnight marker
     var mx = x(0);
-    s += '<line x1="' + mx.toFixed(1) + '" x2="' + mx.toFixed(1) + '" y1="-2" y2="108" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>';
+    s += '<line x1="' + mx.toFixed(1) + '" x2="' + mx.toFixed(1) + '" y1="-2" y2="114" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>';
     // axis labels
     var L = ["6p", "9p", "12a", "3a", "6a", "9a", "12p", "3p", "6p"];
     L.forEach(function (l, i) {
       var lx = i / 8 * W, anc = i === 0 ? "start" : i === 8 ? "end" : "middle";
       var mid = l === "12a";
-      s += '<text x="' + lx.toFixed(1) + '" y="126" font-size="15" font-weight="' + (mid ? 800 : 700) + '" fill="' + (mid ? "#dc2626" : "#5b6478") + '" text-anchor="' + anc + '" font-family="Plus Jakarta Sans">' + l + '</text>';
+      s += '<text x="' + lx.toFixed(1) + '" y="135" font-size="19" font-weight="' + (mid ? 800 : 700) + '" fill="' + (mid ? "#dc2626" : "#5b6478") + '" text-anchor="' + anc + '" font-family="Plus Jakarta Sans">' + l + '</text>';
     });
-    s += '<text x="' + W / 2 + '" y="146" font-size="12.5" font-weight="600" fill="#8a93a6" text-anchor="middle" font-family="Plus Jakarta Sans">Red line = midnight · Blue = night · Colored band = japa score</text>';
     return s + '</svg>';
   }
 
