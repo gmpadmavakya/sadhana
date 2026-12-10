@@ -817,7 +817,7 @@ var CardKit = (function () {
       return s;
     }
     var nightEnd = x(6 * 60);                                   // 6 AM
-    var s = '<svg class="track" viewBox="-4 0 472 140" xmlns="http://www.w3.org/2000/svg">' +
+    var s = '<svg class="track" viewBox="-4 0 472 146" xmlns="http://www.w3.org/2000/svg">' +
       '<defs><linearGradient id="gs" x1="0" x2="1"><stop offset="0" stop-color="#4338ca"/><stop offset="1" stop-color="#6366f1"/></linearGradient>' +
       '<linearGradient id="gj" x1="0" x2="1"><stop offset="0" stop-color="#db2777"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs>' +
       // night / day bands
@@ -856,12 +856,17 @@ var CardKit = (function () {
     // midnight marker
     var mx = x(0);
     s += '<line x1="' + mx.toFixed(1) + '" x2="' + mx.toFixed(1) + '" y1="-2" y2="114" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>';
+    // tick marks under the score bar: long every 3 h (labelled), short every hour
+    for (var tk = 0; tk <= 24; tk++) {
+      var tx = Math.min(Math.max(tk / 24 * W, 0.75), W - 0.75), lng = tk % 3 === 0;
+      s += '<line x1="' + tx.toFixed(1) + '" x2="' + tx.toFixed(1) + '" y1="110" y2="' + (lng ? 122 : 116) + '" stroke="' + (tk === 6 ? "#dc2626" : "#5b6478") + '" stroke-width="' + (lng ? 2 : 1.5) + '"/>';
+    }
     // axis labels
     var L = ["6p", "9p", "12a", "3a", "6a", "9a", "12p", "3p", "6p"];
     L.forEach(function (l, i) {
       var lx = i / 8 * W, anc = i === 0 ? "start" : i === 8 ? "end" : "middle";
       var mid = l === "12a";
-      s += '<text x="' + lx.toFixed(1) + '" y="135" font-size="19" font-weight="' + (mid ? 800 : 700) + '" fill="' + (mid ? "#dc2626" : "#5b6478") + '" text-anchor="' + anc + '" font-family="Plus Jakarta Sans">' + l + '</text>';
+      s += '<text x="' + lx.toFixed(1) + '" y="141" font-size="19" font-weight="' + (mid ? 800 : 700) + '" fill="' + (mid ? "#dc2626" : "#5b6478") + '" text-anchor="' + anc + '" font-family="Plus Jakarta Sans">' + l + '</text>';
     });
     return s + '</svg>';
   }
