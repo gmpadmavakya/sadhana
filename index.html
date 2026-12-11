@@ -581,14 +581,15 @@ try {
   .sc .vC .ring, .sc .vC .ring svg { width: 84px; height: 84px; margin: 6px auto 4px; }
   .sc .vC .ring .c b { font-size: 28px; } .sc .vC .ring .c span { display: none; }
   .sc .vC .tier { font-size: 17px; margin: 0; } .sc .vC .why { font-size: 12.5px; margin: 0; }
-  .sc .vD { display: grid; grid-template-columns: 0.95fr 1.1fr 1.25fr; padding: 12px 4px 14px; align-items: stretch; }
+  .sc .vD { display: grid; grid-template-columns: 0.95fr 1.1fr 1.25fr; padding: 12px 4px 12px; align-items: stretch; }
   .sc .vD > div { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 8px; }
   .sc .vD .bd { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; padding-top: 6px; }
   .sc .vD > div + div { border-left: 1.5px dashed #e5e7ef; }
   .sc .vD .k { font-size: 14px; font-weight: 700; color: var(--muted); white-space: nowrap; }
   .sc .vD .big { font-size: 68px; font-weight: 800; line-height: .95; color: #db2777; letter-spacing: -.03em; margin-top: 2px; }
-  .sc .vD .bd { min-height: 118px; }
-  .sc .vD .c2 .bd, .sc .vD .c3 .bd { justify-content: space-evenly; padding-top: 0; }
+  .sc .vD .c2 .bd, .sc .vD .c3 .bd { justify-content: flex-start; gap: 12px; padding-top: 12px; }
+  .sc .vD .c2 .bd { gap: 14px; padding-top: 14px; }
+  .sc .vD .c2.one .bd { justify-content: center; padding-top: 0; }
   .sc .vD .sgrp { width: 100%; display: flex; flex-direction: column; align-items: center; }
   .sc .vD .early { margin: 0; align-self: stretch; padding: 4px 6px; gap: 4px; justify-content: center; font-size: 13px; line-height: 1.1; }
   .sc .vD .early b { font-size: 24px; }
@@ -1014,7 +1015,7 @@ var CardKit = (function () {
 
       '<div class="t j3 vD">' +
         '<div class="c1"><div class="k">📿 Japa rounds</div><div class="bd"><div class="big">' + d.rounds + '</div></div></div>' +
-        '<div class="c2"><div class="k">📊 Stats</div><div class="bd">' + earlyBox(d) + vow(d.rounds) + '</div></div>' +
+        '<div class="c2' + (earlyBox(d) ? '' : ' one') + '"><div class="k">📊 Stats</div><div class="bd">' + earlyBox(d) + vow(d.rounds) + '</div></div>' +
         '<div class="c3"><div class="k">⭐ Japa score</div><div class="bd">' + sbar(sc) + '</div></div>' +
       '</div><div class="gap"></div>' +
 
