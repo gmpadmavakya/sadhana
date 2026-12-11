@@ -129,6 +129,12 @@ try {
   .japarow .t-score .scorebox { flex: 1; justify-content: center; align-items: baseline; align-content: center; flex-wrap: wrap; margin: 6px 0; }
   .jwarn { margin-top: 6px; font-size: calc(13px * var(--fs, 1)); font-weight: 700; color: var(--bad); text-align: center; }
   #cardimg { position: absolute; top: 0; left: 0; height: auto; display: block; pointer-events: none; }
+  .pscore { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; padding: 6px 0; }
+  .pscore .pline { display: flex; align-items: baseline; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .pscore #scorenum { font: 800 calc(44px * var(--fs, 1))/1 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: -.02em; color: var(--muted); }
+  .pscore .tierw { font-size: calc(17px * var(--fs, 1)); min-height: 0; }
+  .pbar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; width: 100%; }
+  .pbar i { height: 12px; border-radius: 6px; background: var(--line); }
   .pring { position: relative; width: min(100%, 118px); aspect-ratio: 1; margin: 6px auto 4px; flex: 0 0 auto; }
   .pring svg { display: block; width: 100%; height: 100%; }
   .pring .c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
@@ -239,13 +245,13 @@ try {
   html[data-fsl] .early .stepper output { min-width: 0; }
   .early .ebtn { font-size: calc(18px * var(--fs, 1)); flex: 0 0 auto; }
   .early .etop .elbl b { color: var(--ink); font-size: calc(15px * var(--fs, 1)); }
-  .early { --c: #ec6fa6; }
+  .early { --c: #0d9488; }
   .early .stepper button { background: color-mix(in srgb, var(--c) 14%, var(--surface)); border-color: color-mix(in srgb, var(--c) 55%, transparent); }
   .early .ebtn { border: 0; background: none; padding: 4px 6px; border-radius: 8px; cursor: pointer; font: inherit; color: var(--c); font-weight: 700; }
   .early .stepper { margin-top: 6px; }
-  .early .stepper button { flex: 0 0 34px; height: 34px; font-size: calc(18px * var(--fs, 1)); }
-  .early .stepper output { font-size: calc(20px * var(--fs, 1)); }
-  .early .stepper .eall { flex: 0 0 auto; width: auto; padding: 0 10px; font-size: calc(13px * var(--fs, 1)); font-weight: 700; }
+  .early .stepper button { flex: 0 0 44px; height: 44px; font-size: calc(22px * var(--fs, 1)); }
+  .early .stepper output { font-size: calc(30px * var(--fs, 1)); color: var(--c); }
+  .early .stepper .eall { flex: 0 0 auto; width: auto; padding: 0 10px; font-size: calc(14px * var(--fs, 1)); font-weight: 700; }
   .early .ehour { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: calc(14px * var(--fs, 1)); color: var(--muted); }
   .early .ehour select { flex: 1; min-height: 36px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--input); color: var(--ink); font: inherit; padding: 0 8px; }
   .early .eerr { margin-top: 6px; font-size: calc(13px * var(--fs, 1)); color: var(--bad); font-weight: 700; }
@@ -260,8 +266,9 @@ try {
   .rroll .r { position: absolute; left: 0; right: 0; height: 40px; display: grid; place-items: center;
     font: 700 22px/1 "Source Serif 4", Georgia, serif; color: var(--muted); }
   .rroll .r.cur { color: #db2777; font-size: 30px; }
-  .rroll.soft { box-shadow: 0 12px 40px rgba(0,0,0,.28), 0 0 0 1.5px #ec6fa6; }
-  .rroll.soft .r.cur { color: #ec6fa6; }
+  .rroll.soft { box-shadow: 0 12px 40px rgba(0,0,0,.28), 0 0 0 1.5px #0d9488; }
+  .rroll.soft .r.cur { color: #0d9488; }
+  .rroll.soft .band { background: color-mix(in srgb, #0d9488 16%, transparent); }
   .early .stepper output#erounds { touch-action: none; cursor: ns-resize; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .stepper output { flex: 1; text-align: center; font: 600 calc(30px * var(--fs, 1))/1 "Source Serif 4", Georgia, serif; color: var(--c); }
 
@@ -502,9 +509,9 @@ try {
   .sc .rounds { padding: 12px 10px 14px; text-align: center; display: flex; flex-direction: column; }
   .sc .rounds .big { flex: 1; display: grid; place-items: center; font-size: 84px; font-weight: 800; line-height: 1; color: #db2777; letter-spacing: -.03em; }
   .sc .rounds .big { font-size: 88px; }
-  .sc .early { align-self: stretch; margin: 2px 4px 10px; padding: 8px 10px; border-radius: 12px; background: #fdf2f8; border: 1.5px solid #fbcfe8;
-    display: flex; align-items: baseline; justify-content: center; gap: 6px; color: #9d174d; font-size: 15px; font-weight: 700; }
-  .sc .early b { font-size: 26px; font-weight: 800; color: #db2777; letter-spacing: -.02em; }
+  .sc .early { align-self: stretch; margin: 2px 4px 10px; padding: 8px 10px; border-radius: 12px; background: #f0fdfa; border: 1.5px solid #99f6e4;
+    display: flex; align-items: baseline; justify-content: center; gap: 6px; color: #115e59; font-size: 15px; font-weight: 700; }
+  .sc .early b { font-size: 26px; font-weight: 800; color: #0d9488; letter-spacing: -.02em; }
   .sc .early.bad { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
   .sc .early.bad b { color: #b91c1c; }
   .sc .vow { align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; font-size: 16px; font-weight: 800; }
@@ -714,8 +721,8 @@ try {
     </section>
     <section class="field t-score" style="--c:#ca8a04">
       <div class="head"><span class="ico">⭐</span><span class="name">Japa score</span></div>
-      <div class="pring" id="pring"><svg viewBox="0 0 132 132" aria-hidden="true"></svg><div class="c"><b id="scorenum">—</b><span id="scorepts">of 5 pts</span></div></div>
-      <div class="tierw" id="tierw"></div>
+      <div class="pscore" id="pring"><div class="pline"><b id="scorenum">—</b><span class="tierw" id="tierw"></span></div>
+        <div class="pbar" id="pbar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><span id="scorepts" hidden></span></div>
       <div class="hint" id="scorehint">Set 🏁 time</div>
     </section>
   </div>
@@ -1203,11 +1210,8 @@ var CardKit = (function () {
   function drawRing(p) {
     var r = 54, C = 2 * Math.PI * r, seg = C * 62 / 360, n = p ? Math.max(p, 0) : 0, out = "";
     var col = p === null ? "" : PTIER[String(p)].c, track = p !== null && p < 0 ? "color-mix(in srgb, #dc2626 22%, transparent)" : "var(--line)";
-    for (var i = 0; i < 5; i++) {
-      out += '<circle cx="66" cy="66" r="' + r + '" fill="none" style="stroke:' + (i < n ? col : track) + '" stroke-width="15" stroke-linecap="round"' +
-             ' stroke-dasharray="' + seg.toFixed(2) + ' ' + C.toFixed(2) + '" transform="rotate(' + (-90 + i * 72 + 5) + ' 66 66)"/>';
-    }
-    document.querySelector("#pring svg").innerHTML = out;
+    var bars = document.querySelectorAll("#pbar i");
+    for (var k = 0; k < 5; k++) bars[k].style.background = k < n ? col : track;
   }
 
   function paintTimes() {
@@ -1798,7 +1802,7 @@ var CardKit = (function () {
   (function () {
     var ov = $("helpov"), sc = $("hsc"), last = null;
     function open() {
-      ov.querySelectorAll("img[data-src]").forEach(function (im) { im.src = im.getAttribute("data-src") + "?v=4"; im.removeAttribute("data-src"); });
+      ov.querySelectorAll("img[data-src]").forEach(function (im) { im.src = im.getAttribute("data-src") + "?v=5"; im.removeAttribute("data-src"); });
       last = document.activeElement; ov.hidden = false; document.body.style.overflow = "hidden";
       sc.scrollTop = 0; $("hclose").focus(); if (typeof track === "function") track("help");
     }
