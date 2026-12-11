@@ -550,7 +550,59 @@ try {
   .sc .seva .stime .k { font-size: 15px; font-weight: 700; color: var(--muted); }
   .sc .seva .stime .v { font-size: 30px; font-weight: 800; color: var(--c); }
 
-  .sc .foot { text-align: center; margin-top: 14px; }
+  .sc .who .ttl { font-family: var(--serif); font-weight: 700; font-size: 22px; line-height: 1.15; color: #db2777; margin-bottom: 6px; }
+  .sc .greet { margin-bottom: 12px; }
+  .sc .dur .dh { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .sc .dur .dh .ico { margin: 0; }
+  .sc .japa2 { display: grid; grid-template-columns: 1fr 1fr; padding: 14px 8px 14px; }
+  .sc .japa2 .half { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 8px; }
+  .sc .japa2 .half + .half { border-left: 1.5px dashed #e5e7ef; }
+  .sc .japa2 .lbl { justify-content: center; }
+  .sc .japa2 .vis { height: 116px; display: grid; place-items: center; margin: 6px 0 8px; }
+  .sc .japa2 .big { font-size: 104px; font-weight: 800; line-height: 1; color: #db2777; letter-spacing: -.03em; }
+  .sc .japa2 .ring { width: 116px; height: 116px; margin: 0; }
+  .sc .japa2 .ring svg { width: 116px; height: 116px; }
+  .sc .japa2 .ring .c b { font-size: 38px; }
+  .sc .japa2 .cap { min-height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; }
+  .sc .japa2 .cap .early { margin: 0; padding: 4px 10px; align-self: center; }
+  .sc .japa2 .cap .early b { font-size: 22px; }
+  .sc .japa2 .cap .vow { font-size: 15px; padding: 5px 12px; }
+  .sc .japa2 .cap .tier { font-size: 22px; line-height: 1.15; margin: 0; }
+  .sc .japa2 .cap .why { margin: 0; }
+  .sc .vC { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; gap: 0; padding: 12px 4px 12px; align-items: stretch; }
+  .sc .vC > div { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 8px; }
+  .sc .vC > div + div { border-left: 1.5px dashed #e5e7ef; }
+  .sc .vC .k { font-size: 14px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .sc .vC .big { font-size: 80px; font-weight: 800; line-height: 1; color: #db2777; letter-spacing: -.03em; margin-top: 4px; }
+  .sc .vC .c2 { gap: 8px; }
+  .sc .vC .early { margin: 0; align-self: stretch; padding: 6px; flex-direction: column; gap: 0; line-height: 1.1; align-items: center; }
+  .sc .vC .early b { font-size: 30px; }
+  .sc .vC .vow { align-self: stretch; justify-content: center; font-size: 14.5px; padding: 6px; }
+  .sc .vC .ring, .sc .vC .ring svg { width: 84px; height: 84px; margin: 6px auto 4px; }
+  .sc .vC .ring .c b { font-size: 28px; } .sc .vC .ring .c span { display: none; }
+  .sc .vC .tier { font-size: 17px; margin: 0; } .sc .vC .why { font-size: 12.5px; margin: 0; }
+  .sc .vD { display: grid; grid-template-columns: 0.95fr 1.1fr 1.25fr; padding: 12px 4px 14px; align-items: stretch; }
+  .sc .vD > div { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 8px; }
+  .sc .vD .bd { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; padding-top: 6px; }
+  .sc .vD > div + div { border-left: 1.5px dashed #e5e7ef; }
+  .sc .vD .k { font-size: 14px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .sc .vD .big { font-size: 68px; font-weight: 800; line-height: .95; color: #db2777; letter-spacing: -.03em; margin-top: 2px; }
+  .sc .vD .bd { min-height: 118px; }
+  .sc .vD .c2 .bd, .sc .vD .c3 .bd { justify-content: space-evenly; padding-top: 0; }
+  .sc .vD .sgrp { width: 100%; display: flex; flex-direction: column; align-items: center; }
+  .sc .vD .early { margin: 0; align-self: stretch; padding: 4px 6px; gap: 4px; justify-content: center; font-size: 13px; line-height: 1.1; }
+  .sc .vD .early b { font-size: 24px; }
+  .sc .vD .vow { align-self: stretch; justify-content: center; font-size: 14px; padding: 5px 6px; }
+  .sc .vD .sline { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
+  .sc .vD .sline b { font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+  .sc .vD .sline .tier { font-size: 17px; font-weight: 800; margin: 0; }
+  .sc .vD .sbar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; width: 100%; margin: 6px 0 0; }
+  .sc .vD .sbar i { height: 11px; border-radius: 6px; }
+  .sc .vD .why { font-size: 12.5px; margin: 0; }
+  .sc .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 0 6px; }
+  .sc .foot .sig { text-align: right; }
+  .sc .foot .lotus { font-size: 40px !important; line-height: 1 !important; }
+  .sc .foot .asp { margin-top: 0 !important; }
   .sc .foot .lotus { font-size: 22px; line-height: 1.2; }
   .sc .foot .asp { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); margin-top: 2px; }
   .sc .foot .nm { font-family: var(--serif); font-weight: 700; font-size: 24px; margin-top: 1px; color: #be185d; }
@@ -920,8 +972,16 @@ var CardKit = (function () {
     var h = (d.earlyHour % 12 || 12) + (d.earlyHour >= 12 ? " PM" : " AM");
     return '<div class="early' + (d.earlyBad ? " bad" : "") + '">' + (d.earlyBad ? "⚠️ " : "🌄 ") + '<b>' + d.early + '</b> before ' + h + '</div>';
   }
+  function sbar(sc) {
+    var t = sc ? TIER[String(sc.p)] : null, n = sc ? Math.max(sc.p, 0) : 0, segs = "";
+    var track = sc && sc.p < 0 ? "#fecaca" : "#e8ebf2";
+    for (var i = 0; i < 5; i++) segs += '<i style="background:' + (i < n ? t.c : track) + '"></i>';
+    var num = sc ? (sc.p > 0 ? "+" : sc.p < 0 ? "−" : "") + Math.abs(sc.p) : "—";
+    return '<div class="sgrp"><div class="sline"><b style="color:' + (t ? t.c : "#cbd5e1") + '">' + num + '</b><span class="tier" style="color:' + (t ? t.c : "#94a3b8") + '">' + (t ? t.word : "Not set") + '</span></div>' +
+           '<div class="sbar">' + segs + '</div></div><div class="why">' + (sc ? sc.why : "Add japa finish") + '</div>';
+  }
   function vow(n) {
-    if (n === 16) return '<span class="vow ok">✅ 16 rounds completed</span>';
+    if (n === 16) return '<span class="vow ok">✅ 16 completed</span>';
     if (n < 16) return '<span class="vow low">🚩 ' + (16 - n) + ' short of 16</span>';
     return '<span class="vow more">🎉 Kudos! +' + (n - 16) + ' extra</span>';
   }
@@ -941,21 +1001,21 @@ var CardKit = (function () {
         list.map(function (x) { return yn(esc(x.name), esc(x.emoji || "✨"), x.v); }).join("") + '</div><div class="gap"></div>';
     }
     function dur(name, ico, c, v) {
-      return '<div class="t dur" style="--c:' + c + '"><span class="ico">' + ico + '</span><div class="k">' + name + '</div><div class="v' + (v ? "" : " na") + '">' + (v ? esc(v) : "—") + '</div></div>';
+      return '<div class="t dur" style="--c:' + c + '"><div class="dh"><span class="ico">' + ico + '</span><div class="k">' + name + '</div></div><div class="v' + (v ? "" : " na") + '">' + (v ? esc(v) : "—") + '</div></div>';
     }
     return '<div class="sc">' +
       '<div class="greet">Hare Kṛṣṇa 🙏🏼 Please accept my humble obeisances<br>All glories to Śrīla Prabhupāda</div>' +
-      '<div class="title">Daily Sadhana Card</div>' +
 
       '<div class="t hdr">' +
         '<div class="cal"><div class="mo">' + (dt ? MON[dt.getMonth()] + " " + dt.getFullYear() : "DATE") + '</div>' +
         '<div class="dd">' + (dt ? dt.getDate() : "—") + '</div><div class="wd">' + (dt ? WD[dt.getDay()] : "") + '</div></div>' +
-        '<div class="who"><div class="k">📛 Sadhaka</div><div class="n' + (d.name ? "" : " empty") + '">' + (d.name ? esc(d.name) : "Add your name") + '</div></div>' +
+        '<div class="who"><div class="ttl">Daily Sadhana Card</div><div class="k">📛 Sadhaka Name</div><div class="n' + (d.name ? "" : " empty") + '">' + (d.name ? esc(d.name) : "Add your name") + '</div></div>' +
       '</div><div class="gap"></div>' +
 
-      '<div class="hero">' +
-        '<div class="t rounds" style="--c:#db2777"><div class="lbl"><span class="ico">📿</span>Japa rounds</div><div class="big">' + d.rounds + '</div>' + earlyBox(d) + vow(d.rounds) + '</div>' +
-        '<div class="t score" style="--c:#ca8a04"><div class="lbl"><span class="ico">⭐</span>Japa score</div>' + ring(sc) + '</div>' +
+      '<div class="t j3 vD">' +
+        '<div class="c1"><div class="k">📿 Japa rounds</div><div class="bd"><div class="big">' + d.rounds + '</div></div></div>' +
+        '<div class="c2"><div class="k">📊 Stats</div><div class="bd">' + earlyBox(d) + vow(d.rounds) + '</div></div>' +
+        '<div class="c3"><div class="k">⭐ Japa score</div><div class="bd">' + sbar(sc) + '</div></div>' +
       '</div><div class="gap"></div>' +
 
       '<div class="t tl">' +
@@ -972,8 +1032,8 @@ var CardKit = (function () {
         '<div class="txt' + (d.seva ? "" : " na") + '">' + (d.seva ? esc(d.seva) : "—") + '</div></div>' +
         '<div class="stime"><div class="k">🕐 Seva time</div><div class="v' + (d.sevatime ? "" : " na") + '">' + (d.sevatime ? esc(d.sevatime) : "—") + '</div></div></div>' +
 
-      '<div class="foot"><div class="lotus">🪷</div><div class="asp">Aspiring to be your servant</div>' +
-        (d.name ? '<div class="nm">' + esc(d.name) + '</div>' : "") + '</div>' +
+      '<div class="foot"><div class="lotus">🪷</div><div class="sig"><div class="asp">Aspiring to be your servant</div>' +
+        (d.name ? '<div class="nm">' + esc(d.name) + '</div>' : "") + '</div></div>' +
     '</div>';
   }
   return { render: render };
