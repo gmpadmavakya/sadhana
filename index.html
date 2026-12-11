@@ -1797,7 +1797,7 @@ var CardKit = (function () {
   (function () {
     var ov = $("helpov"), sc = $("hsc"), last = null;
     function open() {
-      ov.querySelectorAll("img[data-src]").forEach(function (im) { im.src = im.getAttribute("data-src") + "?v=3"; im.removeAttribute("data-src"); });
+      ov.querySelectorAll("img[data-src]").forEach(function (im) { im.src = im.getAttribute("data-src") + "?v=4"; im.removeAttribute("data-src"); });
       last = document.activeElement; ov.hidden = false; document.body.style.overflow = "hidden";
       sc.scrollTop = 0; $("hclose").focus(); if (typeof track === "function") track("help");
     }
